@@ -1,0 +1,330 @@
+/* Pipeline Overview Dashboard CSS */
+/* Total canvas: 1920 x 1080 pixels */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    overflow-x: hidden;
+}
+
+.dashboard-container {
+    width: 1920px;
+    height: 1080px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header Section */
+.dashboard-header {
+    height: 80px;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    color: white;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-content h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #ecf0f1;
+}
+
+.header-controls {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.control-group label {
+    font-size: 12px;
+    color: #bdc3c7;
+    font-weight: 500;
+}
+
+.control-group select,
+.control-group input {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #ecf0f1;
+    color: #2c3e50;
+    font-size: 14px;
+    min-width: 120px;
+}
+
+.refresh-button {
+    padding: 10px 20px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.refresh-button:hover {
+    background-color: #2980b9;
+}
+
+/* Main Dashboard Content */
+.dashboard-main {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: calc(1080px - 80px); /* 1000px remaining */
+}
+
+/* Map Container - 1900 x 400 pixels */
+.map-container {
+    width: 1900px;
+    height: 400px;
+    background-color: #ffffff;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.container-header {
+    height: 50px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    border-radius: 6px 6px 0 0;
+}
+
+.container-header h3 {
+    font-size: 18px;
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.map-controls select {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.map-plot {
+    flex: 1;
+    width: 100%;
+    height: 350px;
+    background-color: #f0f8ff;
+    border-radius: 0 0 6px 6px;
+    position: relative;
+}
+
+/* Text Banner Container - 1900 x 100 pixels */
+.text-banner-container {
+    width: 1900px;
+    height: 100px;
+    background: rgb(0, 54, 124);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    padding: 0 30px;
+}
+
+.banner-content {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.metric-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.metric-label {
+    font-size: 12px;
+    color: #bdc3c7;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-value {
+    font-size: 20px;
+    color: #ecf0f1;
+    font-weight: 700;
+}
+
+.status-normal {
+    color: #2ecc71;
+}
+
+.status-warning {
+    color: #f39c12;
+}
+
+.status-critical {
+    color: #e74c3c;
+}
+
+/* Radar Plots Container */
+.radar-plots-container {
+    width: 1900px;
+    height: 400px;
+    display: flex;
+    gap: 20px;
+}
+
+/* Individual Radar Containers - 940 x 400 pixels each */
+.radar-container {
+    width: 940px;
+    height: 400px;
+    background-color: #ffffff;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.radar-controls select {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.radar-plot {
+    flex: 1;
+    width: 100%;
+    height: 350px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.radar-plot canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Responsive adjustments for smaller screens */
+@media screen and (max-width: 1920px) {
+    .dashboard-container {
+        width: 100vw;
+        height: 100vh;
+        transform: scale(calc(100vw / 1920));
+        transform-origin: top left;
+    }
+}
+
+/* Loading states */
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #7f8c8d;
+    font-size: 16px;
+}
+
+.loading::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #bdc3c7;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error states */
+.error {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #e74c3c;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Hover effects */
+.map-container:hover,
+.radar-container:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: box-shadow 0.3s ease;
+}
+
+/* Custom scrollbar for overflow content */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Move radar chart legend down by 5 pixels */
+#performance-radar {
+    position: relative;
+}
+
+.chartjs-legend {
+    margin-top: 5px !important;
+}
+
+/* Alternative approach - target Chart.js legend specifically */
+canvas#performance-radar + .chartjs-legend,
+.radar-container .chartjs-legend {
+    transform: translateY(5px) !important;
+}

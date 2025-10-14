@@ -1,0 +1,121 @@
+===============================================================================
+                        PIPELINE DASHBOARD - LOCAL SERVER SETUP
+===============================================================================
+
+OVERVIEW:
+This folder contains a Pipeline Dashboard web application that visualizes 
+pipeline route data, terrain profiles, and environmental information.
+
+===============================================================================
+                                  FEATURES
+===============================================================================
+
+✓ Auto-detect Python version (Python 2, Python 3, or py launcher)
+✓ Start HTTP server on port 3000 (matches existing setup)
+✓ Clear instructions with URL and stop commands
+✓ Error handling with helpful messages if Python isn't installed
+✓ Works with existing dashboard configuration
+✓ Serves all static files (HTML, CSS, JavaScript, data files)
+
+===============================================================================
+                                 HOW TO USE
+===============================================================================
+
+METHOD 1 - Double-click:
+1. Double-click "start_server.bat" in Windows Explorer
+2. A command window will open showing server status
+3. Open your web browser and go to: http://localhost:3000
+4. To stop the server: Press Ctrl+C in the command window
+
+METHOD 2 - Command Prompt:
+1. Open Command Prompt in this project folder
+2. Type: start_server.bat
+3. Press Enter
+4. Open your web browser and go to: http://localhost:3000
+5. To stop the server: Press Ctrl+C in the command window
+
+===============================================================================
+                                WHAT IT DOES
+===============================================================================
+
+SERVER STARTUP:
+• Checks for Python installation (tries multiple versions)
+• Starts Python's built-in HTTP server on port 3000
+• Serves files from the current directory
+• Displays server status and access URL
+
+PYTHON VERSION DETECTION:
+1. First tries: python -m http.server 3000 (Python 3)
+2. Falls back to: python2 -m SimpleHTTPServer 3000 (Python 2)
+3. Falls back to: py -m http.server 3000 (Windows py launcher)
+4. Shows error if no Python found
+
+DASHBOARD ACCESS:
+• Serves dashboard.html as the main application
+• Loads all assets (CSS, JavaScript) from assets/ folder
+• Provides access to data files in data/ folder
+• Enables full dashboard functionality locally
+
+===============================================================================
+                              TROUBLESHOOTING
+===============================================================================
+
+PROBLEM: "Python is not installed or not in PATH"
+SOLUTION: Install Python from https://python.org
+          Make sure to check "Add Python to PATH" during installation
+
+PROBLEM: Port 3000 already in use
+SOLUTION: Close other applications using port 3000, or edit the batch file
+          to use a different port (change 3000 to another number like 8000)
+
+PROBLEM: Dashboard doesn't load properly
+SOLUTION: Make sure all files are in the correct locations:
+          • dashboard.html (main file)
+          • assets/dashboard.js (JavaScript)
+          • assets/custom.css (CSS styles)
+          • data/ folder (CSV and other data files)
+
+PROBLEM: Browser shows "This site can't be reached"
+SOLUTION: Check that the server is running (command window should be open)
+          Try refreshing the page or restarting the server
+
+===============================================================================
+                                FILE STRUCTURE
+===============================================================================
+
+Required files for the dashboard to work:
+├── dashboard.html              (Main dashboard page)
+├── start_server.bat           (Server startup script)
+├── SERVER_INSTRUCTIONS.txt    (This file)
+├── assets/
+│   ├── dashboard.js           (Main JavaScript functionality)
+│   └── custom.css            (Dashboard styling)
+├── data/
+│   ├── Merged_KPs_R8.csv     (Pipeline data)
+│   ├── Merged_KPs_R9.csv     (Pipeline data)
+│   └── [other data files]    (KML, images, etc.)
+└── [other project files]
+
+===============================================================================
+                               DASHBOARD FEATURES
+===============================================================================
+
+• Interactive pipeline route visualization
+• Terrain profile with dynamic scaling (fixed white space issues)
+• Soil classification banners
+• Canopy height profiles
+• Forestry type visualization
+• Construction type analysis
+• Species occupancy data
+• Steelhead receptor analysis
+• KP range filtering with sliders
+• Multiple route and spread selection
+• Satellite and terrain map views
+
+===============================================================================
+
+For technical support or questions about the dashboard functionality,
+refer to the project documentation or contact the development team.
+
+Last updated: 2025-09-28
+Version: R0.0.0.1

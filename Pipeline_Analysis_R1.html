@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis LLM 1.0 - Pipeline Analysis</title>
+    
+    <!-- OpenLayers CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css" type="text/css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/pipeline_frontend.css">
+    
+    <style>
+        /* Analysis-specific styles */
+        .analysis-panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+        }
+        
+        .analysis-header h2 {
+            color: #007bff;
+            margin: 0;
+            font-size: 1.8em;
+        }
+        
+        .analysis-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .analysis-btn {
+            background-color: #6f42c1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .analysis-btn:hover {
+            background-color: #5a32a3;
+        }
+        
+        .analysis-btn.secondary {
+            background-color: #28a745;
+        }
+        
+        .analysis-btn.secondary:hover {
+            background-color: #1e7e34;
+        }
+        
+        .analysis-content {
+            margin-top: 20px;
+        }
+        
+        .analysis-tabs {
+            display: flex;
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .analysis-tab {
+            padding: 12px 20px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-bottom: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #495057;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .analysis-tab:first-child {
+            border-top-left-radius: 6px;
+        }
+        
+        .analysis-tab.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .analysis-tab:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric-card {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .metric-info h5 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .metric-unit {
+            font-size: 12px;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .generate-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+        
+        .generate-btn:hover {
+            background-color: #1e7e34;
+        }
+        
+        .generate-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .placeholder-value {
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .status-indicator {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-ready {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-processing {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* Route Selection Dropdown Styles */
+        .route-selector-container {
+            display: inline-block;
+            position: relative;
+            margin-right: 15px;
+        }
+
+        .route-selector-label {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        .multi-select-dropdown {
+            position: relative;
+            display: inline-block;
+            min-width: 200px;
+        }
+
+        .multi-select-button {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            min-width: 180px;
+        }
+
+        .multi-select-button:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+        }
+
+        .multi-select-dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 250px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            z-index: 1000;
+            top: 100%;
+            left: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .multi-select-dropdown-content.show {
+            display: block;
+        }
+
+        .route-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .route-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .route-option:last-child {
+            border-bottom: none;
+        }
+
+        .route-checkbox {
+            width: 16px;
+            height: 16px;
+        }
+
+        .route-option-info {
+            flex: 1;
+        }
+
+        .route-option-name {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .route-option-details {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .route-color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        /* Progress Modal Styles */
+        .progress-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .progress-modal-content {
+            background-color: #ffffff;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .progress-modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-modal-header h3 {
+            margin: 0;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .progress-modal-body {
+            padding: 25px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .overall-progress {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .overall-progress h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .progress-bar-container {
+            background-color: #f0f0f0;
+            border-radius: 25px;
+            height: 12px;
+            margin: 10px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border-radius: 25px;
+            transition: width 0.5s ease-in-out;
+            position: relative;
+        }
+
+        .progress-bar.processing {
+            background: linear-gradient(90deg, #2196F3, #1976D2);
+            animation: progressPulse 2s infinite;
+        }
+
+        @keyframes progressPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .analysis-step {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .analysis-step.completed {
+            background-color: #f1f8e9;
+            border-color: #4CAF50;
+        }
+
+        .analysis-step.processing {
+            background-color: #e3f2fd;
+            border-color: #2196F3;
+            animation: stepPulse 2s infinite;
+        }
+
+        .analysis-step.error {
+            background-color: #ffebee;
+            border-color: #f44336;
+        }
+
+        @keyframes stepPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(33, 150, 243, 0); }
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-icon {
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+
+        .step-status {
+            font-size: 0.9em;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .step-status.completed { background-color: #4CAF50; color: white; }
+        .step-status.processing { background-color: #2196F3; color: white; }
+        .step-status.pending { background-color: #9E9E9E; color: white; }
+        .step-status.error { background-color: #f44336; color: white; }
+
+        .step-description {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-percentage {
+            font-weight: 600;
+            color: #333;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Header Navigation -->
+    <header class="main-header">
+        <nav class="top-nav">
+            <div class="nav-section">
+                <div class="nav-item dropdown">
+                    <button class="nav-button">Portfolio</button>
+                    <div class="dropdown-content">
+                        <a href="#projects">Projects</a>
+                        <a href="#reports">Reports</a>
+                        <a href="#analytics">Analytics</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <select id="project-selector" class="nav-button" style="background: none; border: none; color: white; font-size: 14px; cursor: pointer; padding: 8px 12px;">
+                        <option value="" style="color: black;">-- Create New Project --</option>
+                    </select>
+                    <style>
+                        #project-selector option {
+                            color: black !important;
+                            background-color: white !important;
+                        }
+                        #project-selector option:checked {
+                            background-color: #007bff !important;
+                            color: white !important;
+                        }
+                    </style>
+                </div>
+            </div>
+            
+            <div class="nav-section right">
+                <span class="user-info">User Name</span>
+                <a href="#tutorials" class="nav-link">Tutorials</a>
+                <a href="pipeline_frontend.html" class="nav-link">← Back to Frontend</a>
+                <a href="#logout" class="nav-link">Logout</a>
+            </div>
+        </nav>
+        
+        <!-- Secondary Navigation -->
+        <nav class="secondary-nav">
+            <div class="nav-tabs">
+                <a href="pipeline_frontend.html" class="tab-link">Project Management</a>
+                <a href="#well-pad" class="tab-link">Well Pad</a>
+                <a href="#pipeline" class="tab-link">Pipeline</a>
+                <a href="#permit-docs" class="tab-link">Permit Documentation</a>
+                <a href="#construction" class="tab-link">Construction</a>
+                <a href="#photo-gallery" class="tab-link">Photo Gallery</a>
+                <a href="#mobile-data" class="tab-link">Mobile Data</a>
+            </div>
+            
+            <div class="nav-tabs right">
+                <a href="#safety" class="tab-link">Safety</a>
+                <a href="#tracker" class="tab-link">Tracker</a>
+                <a href="#analysis" class="tab-link active">🧠 Genesis Analysis</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Map Section -->
+        <section class="map-section">
+            <div class="map-header">
+                <h2>Pipeline Route Analysis Map</h2>
+                <div class="map-controls">
+                    <select id="map-view-selector" class="control-select">
+                        <option value="satellite">Satellite View</option>
+                        <option value="terrain">Terrain View</option>
+                        <option value="street">Street View</option>
+                    </select>
+                    <button id="refresh-map-btn" class="control-select" style="margin-left: 10px; cursor: pointer;">Refresh Map</button>
+                    <button id="reload-routes-btn" class="control-select" style="margin-left: 10px; cursor: pointer;">Reload Routes</button>
+                </div>
+            </div>
+            
+            <!-- OpenLayers Map Container -->
+            <div id="map" class="map-container">
+            </div>
+            
+            <!-- Pipeline Route Legend -->
+            <div class="route-legend">
+                <h4>Pipeline Routes</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color option1"></span>
+                        <span class="legend-label">Option 1</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color option2"></span>
+                        <span class="legend-label">Option 2</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color option3"></span>
+                        <span class="legend-label">Option 3</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Panel -->
+        <section class="analysis-panel">
+            <div class="analysis-header">
+                <h2>🧠 Genesis LLM 1.0 - AI-Powered Pipeline Analysis</h2>
+                <div class="analysis-controls">
+                    <!-- Route Selection Dropdown -->
+                    <div class="route-selector-container">
+                        <span class="route-selector-label">Routes:</span>
+                        <div class="multi-select-dropdown">
+                            <button class="multi-select-button" id="route-selector-btn">
+                                <span id="selected-routes-text">Select Routes</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div class="multi-select-dropdown-content" id="route-dropdown-content">
+                                <div id="no-routes-available" style="padding: 15px; text-align: center; color: #666; font-style: italic;">
+                                    No routes available. Select a project first.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="run-analysis-btn" class="analysis-btn">Run Analysis</button>
+                    <button id="export-results-btn" class="analysis-btn secondary">Export Results</button>
+                    <span class="status-indicator status-ready">System Ready</span>
+                </div>
+            </div>
+            
+            <div class="analysis-content">
+                <!-- Analysis Tabs -->
+                <div class="analysis-tabs">
+                    <div class="analysis-tab active" data-tab="cost">💰 Cost Analysis</div>
+                    <div class="analysis-tab" data-tab="crossings">🛣️ Crossings</div>
+                    <div class="analysis-tab" data-tab="wildlife">🦌 Wildlife</div>
+                    <div class="analysis-tab" data-tab="vegetation">🌲 Vegetation</div>
+                    <div class="analysis-tab" data-tab="soil">🌱 Soil</div>
+                </div>
+
+                <!-- Cost Analysis Tab -->
+                <div class="tab-content active" id="cost-tab">
+                    <h4>Cost Estimates & Analysis</h4>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Total Estimated Cost</h5>
+                                <div class="metric-value placeholder-value">Pending Analysis</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateCostAnalysis()">Generate</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Cost per Kilometer</h5>
+                                <div class="metric-value placeholder-value">Pending Analysis</div>
+                            </div>
+                            <button class="generate-btn" disabled>Auto-calc</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Construction Type Breakdown</h5>
+                                <div class="metric-value placeholder-value">Pending Analysis</div>
+                            </div>
+                            <button class="generate-btn" disabled>Auto-calc</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crossings Analysis Tab -->
+                <div class="tab-content" id="crossings-tab">
+                    <h4>Infrastructure & Environmental Crossings</h4>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Pipeline Crossings</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateCrossings('pipeline')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Water Crossings</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateCrossings('water')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Road Crossings</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateCrossings('road')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Sensitive Environmental Crossings</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateCrossings('environmental')">Analyze</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wildlife Analysis Tab -->
+                <div class="tab-content" id="wildlife-tab">
+                    <h4>Wildlife Occupancy Analysis</h4>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Caribou Occupancy</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateWildlife('caribou')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Wolf Occupancy</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateWildlife('wolf')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Moose Occupancy</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateWildlife('moose')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Warbler Occupancy</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateWildlife('warbler')">Analyze</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vegetation Analysis Tab -->
+                <div class="tab-content" id="vegetation-tab">
+                    <h4>Vegetation & Canopy Analysis</h4>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Average Canopy Height</h5>
+                                <div class="metric-value placeholder-value">-- m</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('canopy')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>NDVI (Vegetation Index)</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('ndvi')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Biomass</h5>
+                                <div class="metric-value placeholder-value">-- t/ha</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('biomass')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>% Softwood</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('softwood')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>% Hardwood</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('hardwood')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>% Herbaceous</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateVegetation('herbaceous')">Analyze</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soil Analysis Tab -->
+                <div class="tab-content" id="soil-tab">
+                    <h4>Soil Analysis</h4>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Soil Organic Matter</h5>
+                                <div class="metric-value placeholder-value">--%</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateSoil('organic_matter')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Soil Classification</h5>
+                                <div class="metric-value placeholder-value">Pending Analysis</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateSoil('classification')">Analyze</button>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Soil Stability Index</h5>
+                                <div class="metric-value placeholder-value">--</div>
+                            </div>
+                            <button class="generate-btn" onclick="generateSoil('stability')">Analyze</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- OpenLayers JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Pipeline Analysis App - Extends functionality from pipeline_frontend.js
+        class PipelineAnalysisApp {
+            constructor() {
+                this.map = null;
+                this.routeLayers = {};
+                this.kpLayers = {}; // Store KP marker layers by route ID
+                this.kpData = {}; // Store KP data by route ID
+                this.currentRoutes = [];
+                this.selectedRoutes = new Set(); // Track selected routes for analysis
+                this.routeVisibility = new Map(); // Track route visibility
+                this.currentProject = null;
+                this.apiBaseUrl = 'http://localhost:5001/api';
+                this.currentZoom = 10; // Track current zoom level
+                this.simulationIntervals = {}; // Track progress simulation intervals
+                this.progressInterval = null; // Track main progress interval
+                this.init();
+            }
+
+            init() {
+                this.initializeMap();
+                this.setupEventListeners();
+                this.checkAPIHealth();
+                this.loadExistingProjects();
+            }
+
+            initializeMap() {
+                console.log('Initializing Analysis Map...');
+                
+                const mapContainer = document.getElementById('map');
+                if (!mapContainer) {
+                    console.error('Map container not found!');
+                    return;
+                }
+                
+                try {
+                    this.map = new ol.Map({
+                        target: 'map',
+                        layers: [
+                            new ol.layer.Tile({
+                                source: new ol.source.OSM()
+                            })
+                        ],
+                        view: new ol.View({
+                            center: ol.proj.fromLonLat([-126.8, 54.2]), // Northern BC coordinates
+                            zoom: 10
+                        })
+                    });
+
+                    // Add zoom change listener for dynamic KP marker display
+                    this.map.getView().on('change:resolution', () => {
+                        const newZoom = this.map.getView().getZoom();
+                        if (Math.abs(newZoom - this.currentZoom) > 0.5) { // Only update if significant zoom change
+                            this.currentZoom = newZoom;
+                            this.updateKPMarkersForZoom();
+                        }
+                    });
+
+                    console.log('Analysis map initialized successfully');
+                    
+                    // Force map size updates
+                    setTimeout(() => {
+                        this.map.updateSize();
+                    }, 500);
+                    
+                    setTimeout(() => {
+                        this.map.updateSize();
+                        this.map.render();
+                    }, 1000);
+                    
+                } catch (error) {
+                    console.error('Error initializing map:', error);
+                }
+            }
+
+            setupEventListeners() {
+                // Project selector
+                const projectSelector = document.getElementById('project-selector');
+                if (projectSelector) {
+                    projectSelector.addEventListener('change', (e) => {
+                        if (e.target.value) {
+                            this.loadProject(e.target.value);
+                        }
+                    });
+                }
+
+                // Map controls
+                const mapViewSelector = document.getElementById('map-view-selector');
+                if (mapViewSelector) {
+                    mapViewSelector.addEventListener('change', (e) => {
+                        this.changeBaseLayer(e.target.value);
+                    });
+                }
+
+                const refreshBtn = document.getElementById('refresh-map-btn');
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', () => {
+                        this.refreshMap();
+                    });
+                }
+
+                const reloadBtn = document.getElementById('reload-routes-btn');
+                if (reloadBtn) {
+                    reloadBtn.addEventListener('click', () => {
+                        this.reloadRoutes();
+                    });
+                }
+
+                // Analysis controls
+                const runAnalysisBtn = document.getElementById('run-analysis-btn');
+                if (runAnalysisBtn) {
+                    runAnalysisBtn.addEventListener('click', () => {
+                        this.runAnalysis();
+                    });
+                }
+
+                const exportBtn = document.getElementById('export-results-btn');
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', () => {
+                        this.exportResults();
+                    });
+                }
+
+                // Route selector dropdown
+                const routeSelectorBtn = document.getElementById('route-selector-btn');
+                if (routeSelectorBtn) {
+                    routeSelectorBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.toggleRouteDropdown();
+                    });
+                }
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.multi-select-dropdown')) {
+                        this.closeRouteDropdown();
+                    }
+                });
+
+                // Tab functionality
+                this.setupTabListeners();
+            }
+
+            setupTabListeners() {
+                const tabs = document.querySelectorAll('.analysis-tab');
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const targetTab = tab.getAttribute('data-tab');
+                        this.switchTab(targetTab);
+                    });
+                });
+            }
+
+            switchTab(targetTab) {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.analysis-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+
+                // Add active class to selected tab and content
+                document.querySelector(`[data-tab="${targetTab}"]`).classList.add('active');
+                document.getElementById(`${targetTab}-tab`).classList.add('active');
+            }
+
+            async checkAPIHealth() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/health`);
+                    if (response.ok) {
+                        console.log('API connection successful');
+                    }
+                } catch (error) {
+                    console.error('API connection failed:', error);
+                }
+            }
+
+            async loadExistingProjects() {
+                try {
+                    const response = await fetch(`${this.apiBaseUrl}/projects`);
+                    if (response.ok) {
+                        const projects = await response.json();
+                        this.populateProjectSelector(projects);
+                    }
+                } catch (error) {
+                    console.error('Error loading projects:', error);
+                }
+            }
+
+            populateProjectSelector(projects) {
+                const selector = document.getElementById('project-selector');
+                if (!selector) return;
+
+                // Clear existing options except the first one
+                while (selector.children.length > 1) {
+                    selector.removeChild(selector.lastChild);
+                }
+
+                projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id;
+                    option.textContent = `${project.project_name} (${project.development_year})`;
+                    option.style.color = 'black';
+                    selector.appendChild(option);
+                });
+            }
+
+            async loadProject(projectId) {
+                try {
+                    this.currentProject = projectId;
+                    console.log(`Loading project ${projectId}...`);
+                    
+                    // Load individual routes for the project
+                    const routesResponse = await fetch(`${this.apiBaseUrl}/projects/${projectId}/routes`);
+                    const routesData = await routesResponse.json();
+                    
+                    if (routesData.routes && routesData.routes.length > 0) {
+                        this.currentRoutes = routesData.routes;
+                        await this.loadRoutesOnMap(routesData.routes);
+                        // Populate dropdown after loading routes on map (so selections are correct)
+                        this.populateRouteDropdown(routesData.routes);
+                    } else {
+                        this.currentRoutes = [];
+                        this.populateRouteDropdown([]);
+                    }
+                } catch (error) {
+                    console.error('Error loading project:', error);
+                    this.currentRoutes = [];
+                    this.populateRouteDropdown([]);
+                }
+            }
+
+            async loadRoutesOnMap(routes) {
+                if (!this.map) {
+                    console.warn('Map not initialized');
+                    return;
+                }
+
+                console.log(`Loading ${routes.length} routes on map...`);
+
+                // Clear existing route layers
+                Object.values(this.routeLayers).forEach(layer => {
+                    if (layer && this.map) {
+                        this.map.removeLayer(layer);
+                    }
+                });
+                this.routeLayers = {};
+
+                try {
+                    // Get all routes GeoJSON in one call
+                    const geoResponse = await fetch(`${this.apiBaseUrl}/projects/${this.currentProject}/routes/geojson`);
+                    
+                    if (!geoResponse.ok) {
+                        console.error(`Failed to fetch GeoJSON: ${geoResponse.status}`);
+                        return;
+                    }
+                    
+                    const geoData = await geoResponse.json();
+                    console.log('GeoJSON data:', geoData);
+
+                    if (geoData.features && geoData.features.length > 0) {
+                        const colors = ['#007bff', '#28a745', '#dc3545', '#ffc107', '#6f42c1', '#17a2b8'];
+                        
+                        // Create a layer for each route feature
+                        geoData.features.forEach((feature, index) => {
+                            const routeId = feature.properties.id;
+                            const color = colors[index % colors.length];
+                            
+                            // Create a feature collection with just this route
+                            const singleRouteGeoJSON = {
+                                type: 'FeatureCollection',
+                                features: [feature]
+                            };
+                            
+                            const vectorSource = new ol.source.Vector({
+                                features: new ol.format.GeoJSON().readFeatures(singleRouteGeoJSON, {
+                                    featureProjection: 'EPSG:3857'
+                                })
+                            });
+
+                            const vectorLayer = new ol.layer.Vector({
+                                source: vectorSource,
+                                style: new ol.style.Style({
+                                    stroke: new ol.style.Stroke({
+                                        color: color,
+                                        width: 4
+                                    })
+                                })
+                            });
+
+                            // Initially hide all routes - user must select them
+                            // But show the first route by default for testing
+                            const isVisible = index === 0; // Show first route by default
+                            vectorLayer.setVisible(isVisible);
+                            this.routeVisibility.set(routeId, isVisible);
+                            
+                            if (isVisible) {
+                                this.selectedRoutes.add(routeId);
+                                // Load KP data for the first route automatically
+                                console.log(`Auto-loading KP data for route ${routeId}...`);
+                                this.loadKPData(routeId).then(() => {
+                                    console.log(`KP data loaded for route ${routeId}, creating markers...`);
+                                    this.showKPMarkers(routeId);
+                                }).catch(error => {
+                                    console.error(`Error auto-loading KP data for route ${routeId}:`, error);
+                                });
+                            }
+
+                            this.map.addLayer(vectorLayer);
+                            this.routeLayers[routeId] = vectorLayer;
+
+                            console.log(`✅ Route ${routeId} loaded successfully with color ${color}`);
+
+                            // Fit map to first route bounds
+                            if (index === 0) {
+                                const extent = vectorSource.getExtent();
+                                this.map.getView().fit(extent, { padding: [50, 50, 50, 50] });
+                            }
+                        });
+                    } else {
+                        console.warn('No GeoJSON features found');
+                    }
+                } catch (error) {
+                    console.error('Error loading routes on map:', error);
+                }
+                
+                console.log(`Loaded ${Object.keys(this.routeLayers).length} route layers`);
+                
+                // Update the dropdown to reflect initial selections
+                this.updateSelectedRoutesText();
+            }
+
+
+            refreshMap() {
+                if (this.map) {
+                    this.map.updateSize();
+                    this.map.render();
+                    console.log('Map refreshed');
+                }
+            }
+
+            changeBaseLayer(layerType) {
+                if (!this.map) {
+                    console.warn('Map not initialized');
+                    return;
+                }
+
+                console.log('Changing base layer to:', layerType);
+
+                // Remove existing base layer (always the first layer)
+                const layers = this.map.getLayers();
+                if (layers.getLength() > 0) {
+                    layers.removeAt(0);
+                }
+
+                let newLayer;
+                switch(layerType) {
+                    case 'satellite':
+                        newLayer = new ol.layer.Tile({
+                            source: new ol.source.XYZ({
+                                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                                attributions: '© Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+                                maxZoom: 19
+                            })
+                        });
+                        break;
+                    case 'terrain':
+                        newLayer = new ol.layer.Tile({
+                            source: new ol.source.XYZ({
+                                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}',
+                                attributions: '© Esri, USGS, NOAA',
+                                maxZoom: 13
+                            })
+                        });
+                        break;
+                    case 'street':
+                    default:
+                        newLayer = new ol.layer.Tile({
+                            source: new ol.source.OSM({
+                                attributions: '© OpenStreetMap contributors'
+                            })
+                        });
+                        break;
+                }
+
+                // Insert new base layer at the beginning (index 0)
+                layers.insertAt(0, newLayer);
+                console.log('Base layer changed to:', layerType);
+            }
+
+            reloadRoutes() {
+                if (this.currentProject) {
+                    this.loadProject(this.currentProject);
+                    console.log('Routes reloaded');
+                }
+            }
+
+            async runAnalysis() {
+                console.log('Starting terrain analysis (Elevation, Slope, Slope Aspect)...');
+                
+                if (!this.currentProject) {
+                    alert('Please select a project first');
+                    return;
+                }
+                
+                try {
+                    // Get available routes for the project
+                    const routesResponse = await fetch(`${this.apiBaseUrl}/projects/${this.currentProject}/routes`);
+                    const routesData = await routesResponse.json();
+                    
+                    if (!routesData.routes || routesData.routes.length === 0) {
+                        alert('No routes found for this project. Please upload KML files first.');
+                        return;
+                    }
+                    
+                    const selectedRoute = routesData.routes[0];
+                    
+                    // Update button and status
+                    const runBtn = document.getElementById('run-analysis-btn');
+                    const statusIndicator = document.querySelector('.status-indicator');
+                    
+                    runBtn.disabled = true;
+                    runBtn.textContent = 'Analyzing Terrain...';
+                    statusIndicator.textContent = 'Sampling Elevation, Slope & Aspect...';
+                    statusIndicator.className = 'status-indicator status-processing';
+                    
+                    // Start terrain analysis progress tracking
+                    this.startTerrainProgressTracking(this.currentProject, selectedRoute.id);
+                    
+                    // Start terrain analysis (elevation, slope, slope_aspect)
+                    const response = await fetch(`${this.apiBaseUrl}/projects/${this.currentProject}/routes/${selectedRoute.id}/run-terrain-analysis`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            sample_interval_meters: 10.0  // 10m intervals to match KP system
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // Store results for display
+                        this.lastAnalysisResult = result;
+                        
+                        // Update terrain metrics in UI
+                        this.updateTerrainMetrics(result);
+                        
+                        // Update status
+                        statusIndicator.textContent = 'Terrain Analysis Complete';
+                        statusIndicator.className = 'status-indicator status-ready';
+                        
+                        // Show success message
+                        this.showAnalysisResults(result);
+                        
+                        // Reload routes to show any new data
+                        this.reloadRoutes();
+                        
+                    } else {
+                        throw new Error(result.error || 'Terrain analysis failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Terrain analysis error:', error);
+                    alert(`Terrain analysis failed: ${error.message}`);
+                    
+                    const statusIndicator = document.querySelector('.status-indicator');
+                    statusIndicator.textContent = 'Error';
+                    statusIndicator.className = 'status-indicator status-error';
+                    
+                    this.closeProgressModal();
+                } finally {
+                    // Re-enable button
+                    const runBtn = document.getElementById('run-analysis-btn');
+                    runBtn.disabled = false;
+                    runBtn.textContent = 'Run Analysis';
+                }
+            }
+
+            startTerrainProgressTracking(projectId, routeId) {
+                console.log('Starting terrain analysis progress tracking...');
+                
+                // Show progress modal with terrain-specific messages
+                this.showProgressModal();
+                
+                // Update progress with terrain analysis steps
+                const steps = [
+                    'Initializing terrain analysis...',
+                    'Finding NTS grid tiles for route...',
+                    'Generating sample points along route...',
+                    'Sampling elevation data...',
+                    'Calculating slope values...',
+                    'Computing slope aspect...',
+                    'Storing terrain analysis results...',
+                    'Analysis complete!'
+                ];
+                
+                let currentStep = 0;
+                const progressInterval = setInterval(() => {
+                    if (currentStep < steps.length) {
+                        this.updateProgressModal(steps[currentStep], (currentStep + 1) / steps.length * 100);
+                        currentStep++;
+                    } else {
+                        clearInterval(progressInterval);
+                    }
+                }, 1000); // Update every second
+                
+                // Store interval for cleanup
+                this.progressInterval = progressInterval;
+            }
+
+            updateTerrainMetrics(result) {
+                console.log('Updating terrain metrics with results:', result);
+                
+                // Update elevation metric
+                const elevationValue = document.querySelector('.metric-card:nth-child(1) .metric-value');
+                if (elevationValue && result.elevation_samples) {
+                    elevationValue.textContent = `${result.elevation_samples} samples`;
+                    elevationValue.classList.remove('placeholder-value');
+                }
+                
+                // Update slope metric  
+                const slopeValue = document.querySelector('.metric-card:nth-child(2) .metric-value');
+                if (slopeValue && result.slope_samples) {
+                    slopeValue.textContent = `${result.slope_samples} samples`;
+                    slopeValue.classList.remove('placeholder-value');
+                }
+                
+                // Update slope aspect metric
+                const aspectValue = document.querySelector('.metric-card:nth-child(3) .metric-value');
+                if (aspectValue && result.slope_aspect_samples) {
+                    aspectValue.textContent = `${result.slope_aspect_samples} samples`;
+                    aspectValue.classList.remove('placeholder-value');
+                }
+                
+                // Update sample points info
+                const sampleInfo = document.querySelector('.analysis-summary p');
+                if (sampleInfo && result.sample_points_created) {
+                    sampleInfo.textContent = `${result.sample_points_created} sample points created across ${result.nts_tiles_used} NTS tiles`;
+                }
+            }
+
+            showAnalysisResults(result) {
+                // Clear any existing progress interval
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                }
+                
+                // Update progress modal with final results
+                this.updateProgressModal(
+                    `✅ Terrain Analysis Complete!\n\n${result.summary_message}`, 
+                    100
+                );
+                
+                // Auto-close modal after 3 seconds
+                setTimeout(() => {
+                    this.closeProgressModal();
+                }, 3000);
+                
+                console.log('Terrain analysis results:', result);
+            }
+
+            exportResults() {
+                console.log('Exporting analysis results...');
+                // TODO: Implement export functionality
+                alert('Export functionality will be implemented to generate PDF reports, Excel spreadsheets, and GIS data packages.');
+            }
+
+            // Route Selection Methods
+            toggleRouteDropdown() {
+                const dropdown = document.getElementById('route-dropdown-content');
+                const arrow = document.querySelector('.dropdown-arrow');
+                
+                if (dropdown.classList.contains('show')) {
+                    this.closeRouteDropdown();
+                } else {
+                    dropdown.classList.add('show');
+                    arrow.classList.add('rotated');
+                }
+            }
+
+            closeRouteDropdown() {
+                const dropdown = document.getElementById('route-dropdown-content');
+                const arrow = document.querySelector('.dropdown-arrow');
+                
+                dropdown.classList.remove('show');
+                arrow.classList.remove('rotated');
+            }
+
+            populateRouteDropdown(routes) {
+                const dropdown = document.getElementById('route-dropdown-content');
+                const noRoutesMsg = document.getElementById('no-routes-available');
+                
+                if (!routes || routes.length === 0) {
+                    if (noRoutesMsg) noRoutesMsg.style.display = 'block';
+                    return;
+                }
+                
+                if (noRoutesMsg) noRoutesMsg.style.display = 'none';
+                dropdown.innerHTML = '';
+                
+                const colors = ['#007bff', '#28a745', '#dc3545', '#ffc107', '#6f42c1', '#17a2b8'];
+                
+                routes.forEach((route, index) => {
+                    const color = colors[index % colors.length];
+                    const isSelected = this.selectedRoutes.has(route.id);
+                    
+                    // Safely get route properties with fallbacks
+                    const routeName = route.route_name || route.name || `Route ${route.id}`;
+                    const routeLength = route.length_km || route.length_m ? route.length_m / 1000 : 0;
+                    const kpPoints = route.total_kp_points || route.kp_points || 0;
+                    const isReady = route.analysis_ready || route.ready || false;
+                    
+                    const routeOption = document.createElement('div');
+                    routeOption.className = 'route-option';
+                    routeOption.innerHTML = `
+                        <input type="checkbox" class="route-checkbox" ${isSelected ? 'checked' : ''} 
+                               data-route-id="${route.id}">
+                        <div class="route-option-info">
+                            <div class="route-option-name">${routeName}</div>
+                            <div class="route-option-details">
+                                ${Number(routeLength).toFixed(1)} km • 
+                                ${kpPoints} KP points • 
+                                ${isReady ? 'Ready' : 'Pending'}
+                            </div>
+                        </div>
+                        <div class="route-color-dot" style="background-color: ${color};"></div>
+                    `;
+                    
+                    // Add click handler
+                    routeOption.addEventListener('click', (e) => {
+                        if (e.target.type !== 'checkbox') {
+                            const checkbox = routeOption.querySelector('.route-checkbox');
+                            if (checkbox) {
+                                checkbox.checked = !checkbox.checked;
+                                this.handleRouteSelection(route.id, checkbox.checked);
+                            }
+                        }
+                    });
+                    
+                    // Add checkbox change handler
+                    const checkbox = routeOption.querySelector('.route-checkbox');
+                    if (checkbox) {
+                        checkbox.addEventListener('change', (e) => {
+                            e.stopPropagation();
+                            this.handleRouteSelection(route.id, e.target.checked);
+                        });
+                    }
+                    
+                    dropdown.appendChild(routeOption);
+                });
+            }
+
+            async handleRouteSelection(routeId, isSelected) {
+                if (isSelected) {
+                    this.selectedRoutes.add(routeId);
+                    await this.showRoute(routeId);
+                } else {
+                    this.selectedRoutes.delete(routeId);
+                    this.hideRoute(routeId);
+                }
+                
+                this.updateSelectedRoutesText();
+            }
+
+            updateSelectedRoutesText() {
+                const textElement = document.getElementById('selected-routes-text');
+                const count = this.selectedRoutes.size;
+                
+                if (count === 0) {
+                    textElement.textContent = 'Select Routes';
+                } else if (count === 1) {
+                    textElement.textContent = '1 Route Selected';
+                } else {
+                    textElement.textContent = `${count} Routes Selected`;
+                }
+            }
+
+            async showRoute(routeId) {
+                const layer = this.routeLayers[routeId];
+                if (layer && layer.setVisible) {
+                    layer.setVisible(true);
+                    this.routeVisibility.set(routeId, true);
+                    console.log(`Showing route ${routeId}`);
+                    
+                    // Load and show KP markers for this route
+                    if (!this.kpData[routeId]) {
+                        await this.loadKPData(routeId);
+                    }
+                    this.showKPMarkers(routeId);
+                } else {
+                    console.warn(`Route layer ${routeId} not found or invalid`);
+                }
+            }
+
+            hideRoute(routeId) {
+                const layer = this.routeLayers[routeId];
+                if (layer && layer.setVisible) {
+                    layer.setVisible(false);
+                    this.routeVisibility.set(routeId, false);
+                    console.log(`Hiding route ${routeId}`);
+                    
+                    // Also hide KP markers for this route
+                    this.hideKPMarkers(routeId);
+                } else {
+                    console.warn(`Route layer ${routeId} not found or invalid`);
+                }
+            }
+
+            // KP Marker Methods
+            async loadKPData(routeId) {
+                // Load KP points and vector analysis data for a route
+                try {
+                    const url = `${this.apiBaseUrl}/projects/${this.currentProject}/routes/${routeId}/kp-points`;
+                    console.log(`🔄 Loading KP data for route ${routeId} from: ${url}`);
+                    
+                    const response = await fetch(url);
+                    console.log(`📡 KP API Response status: ${response.status}`);
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error(`❌ Failed to fetch KP data for route ${routeId}: ${response.status} - ${errorText}`);
+                        return null;
+                    }
+                    
+                    const data = await response.json();
+                    console.log(`📊 KP API Response data:`, data);
+                    
+                    if (!data.kp_points || !Array.isArray(data.kp_points)) {
+                        console.error(`❌ Invalid KP data structure:`, data);
+                        return null;
+                    }
+                    
+                    this.kpData[routeId] = data.kp_points;
+                    
+                    console.log(`✅ Loaded ${data.kp_points.length} KP points for route ${routeId}`);
+                    
+                    // Show sample KP data
+                    if (data.kp_points.length > 0) {
+                        console.log(`📍 Sample KP point:`, data.kp_points[0]);
+                    }
+                    
+                    return data.kp_points;
+                    
+                } catch (error) {
+                    console.error(`❌ Error loading KP data for route ${routeId}:`, error);
+                    return null;
+                }
+            }
+
+            createKPMarkers(routeId) {
+                // Create KP marker layer for a route based on current zoom and filters
+                console.log(`🎯 Creating KP markers for route ${routeId}...`);
+                
+                const kpPoints = this.kpData[routeId];
+                if (!kpPoints || !this.map) {
+                    console.warn(`❌ Cannot create KP markers: kpPoints=${!!kpPoints}, map=${!!this.map}`);
+                    return;
+                }
+
+                console.log(`📊 Available KP points: ${kpPoints.length}`);
+
+                // Remove existing KP layer for this route
+                if (this.kpLayers[routeId]) {
+                    console.log(`🗑️ Removing existing KP layer for route ${routeId}`);
+                    this.map.removeLayer(this.kpLayers[routeId]);
+                }
+
+                // Calculate spacing based on zoom level - much more aggressive filtering
+                const zoom = this.map ? this.map.getView().getZoom() : this.currentZoom;
+                this.currentZoom = zoom; // Update stored zoom level
+                let spacing = 1000; // Default 1km spacing (much more conservative)
+                
+                if (zoom < 10) spacing = 5000; // 5km spacing at very low zoom
+                else if (zoom < 12) spacing = 2000; // 2km spacing at low zoom
+                else if (zoom < 14) spacing = 1000; // 1km spacing at medium zoom
+                else if (zoom < 16) spacing = 500; // 500m spacing at high zoom
+                else spacing = 250; // 250m spacing only at very high zoom
+
+                console.log(`🔍 Current zoom: ${zoom}, using spacing: ${spacing}m (max 250m)`);
+                console.log(`📊 Total KP points before filtering: ${kpPoints.length}`);
+
+                // Filter KP points based on spacing only (no deflection filter)
+                let filteredPoints = this.filterKPPoints(kpPoints, spacing, 0);
+                console.log(`🔽 Filtered to ${filteredPoints.length} KP points (spacing: ${spacing}m)`);
+                console.log(`📉 Reduction ratio: ${((kpPoints.length - filteredPoints.length) / kpPoints.length * 100).toFixed(1)}% filtered out`);
+
+                // Safety check: if still too many points, apply additional filtering
+                const maxMarkersAllowed = 25; // Never show more than 25 markers for performance
+                if (filteredPoints.length > maxMarkersAllowed) {
+                    const step = Math.ceil(filteredPoints.length / maxMarkersAllowed);
+                    filteredPoints = filteredPoints.filter((_, index) => index % step === 0);
+                    console.log(`⚠️ Applied additional filtering: reduced to ${filteredPoints.length} markers (max allowed: ${maxMarkersAllowed})`);
+                }
+                
+                // At very low zoom, don't show any KP markers at all
+                if (zoom < 8) {
+                    console.log(`🚫 Zoom too low (${zoom}), hiding all KP markers for performance`);
+                    filteredPoints = [];
+                }
+
+                if (filteredPoints.length === 0) {
+                    console.warn(`❌ No KP points passed filtering criteria`);
+                    return;
+                }
+
+                // Create features for KP markers with individual styles
+                const features = filteredPoints.map((kp, index) => {
+                    // Debug first few KP data points
+                    if (index < 3) {
+                        console.log(`🏷️ Creating feature ${index}:`, {
+                            kp_value: kp.kp_value,
+                            kp_formatted: kp.kp_formatted,
+                            longitude: kp.longitude,
+                            latitude: kp.latitude,
+                            fullKpObject: kp
+                        });
+                    }
+                    
+                    const feature = new ol.Feature({
+                        geometry: new ol.geom.Point(ol.proj.fromLonLat([kp.longitude, kp.latitude])),
+                        kp_value: kp.kp_value,
+                        kp_formatted: kp.kp_formatted,
+                        deflection_angle: kp.deflection_angle,
+                        azimuth: kp.azimuth_degrees
+                    });
+                    
+                    // Set individual style for each feature with its KP value
+                    feature.setStyle(this.createKPMarkerStyle(kp.kp_value));
+                    
+                    return feature;
+                });
+
+                // Create vector source and layer
+                const vectorSource = new ol.source.Vector({
+                    features: features
+                });
+
+                const vectorLayer = new ol.layer.Vector({
+                    source: vectorSource
+                    // No need for layer-wide style since each feature has its own
+                });
+
+                // Add layer to map and store reference
+                console.log(`🗺️ Adding KP layer to map for route ${routeId}...`);
+                this.map.addLayer(vectorLayer);
+                this.kpLayers[routeId] = vectorLayer;
+
+                console.log(`✅ Created ${filteredPoints.length} KP markers for route ${routeId} (spacing: ${spacing}m)`);
+                console.log(`📍 KP layer added to map successfully`);
+            }
+
+            filterKPPoints(kpPoints, spacingMeters, minDeflectionDegrees) {
+                // Filter KP points based on spacing and deflection angle
+                if (!kpPoints || kpPoints.length === 0) return [];
+
+                console.log(`🔧 Filtering with spacing: ${spacingMeters}m, minDeflection: ${minDeflectionDegrees}°`);
+                
+                const filtered = [];
+                let lastDistance = -spacingMeters; // Ensure first point is included
+                let debugCount = 0;
+
+                for (const kp of kpPoints) {
+                    // Parse KP value (handle string values)
+                    const kpValue = parseFloat(kp.kp_value) || 0;
+                    const currentDistance = kpValue * 1000; // Convert km to meters
+                    
+                    // Debug first few points
+                    if (debugCount < 3) {
+                        console.log(`🔍 KP ${debugCount}: value=${kpValue}, distance=${currentDistance}m, lastDistance=${lastDistance}m, gap=${currentDistance - lastDistance}m`);
+                        debugCount++;
+                    }
+                    
+                    // Parse deflection angle (handle string values)
+                    let deflection = 0;
+                    if (kp.deflection_angle !== null && kp.deflection_angle !== undefined) {
+                        deflection = Math.abs(parseFloat(kp.deflection_angle) || 0);
+                    }
+
+                    // Check spacing criteria
+                    const meetsSpacing = (currentDistance - lastDistance >= spacingMeters);
+                    const meetsDeflection = (deflection >= minDeflectionDegrees);
+                    
+                    // Include point if it meets spacing criteria OR significant deflection
+                    // When minDeflectionDegrees = 0, this becomes spacing-only filtering
+                    const shouldInclude = minDeflectionDegrees === 0 ? meetsSpacing : (meetsSpacing || meetsDeflection);
+                    
+                    if (shouldInclude) {
+                        filtered.push(kp);
+                        lastDistance = currentDistance;
+                    }
+                }
+
+                return filtered;
+            }
+
+            createKPMarkerStyle(kpValue) {
+                // Create style for KP markers with pre-formatted text
+                let displayText = '';
+                
+                try {
+                    // Format the KP value when creating the style
+                    let numValue = 0;
+                    if (typeof kpValue === 'number') {
+                        numValue = kpValue;
+                    } else if (typeof kpValue === 'string') {
+                        numValue = parseFloat(kpValue);
+                        if (isNaN(numValue)) {
+                            displayText = kpValue; // Use as-is if can't parse
+                            return;
+                        }
+                    } else {
+                        console.warn('Invalid KP value for styling:', kpValue);
+                        displayText = 'KP';
+                        return;
+                    }
+                    
+                    // Check if the value is likely in meters (large numbers) or kilometers (small decimals)
+                    if (numValue > 100) {
+                        // Value is likely in meters, convert to KM+meters format
+                        const totalMeters = Math.round(numValue);
+                        const km = Math.floor(totalMeters / 1000);
+                        const meters = totalMeters % 1000;
+                        displayText = `${km}+${meters.toString().padStart(3, '0')}`;
+                    } else {
+                        // Value is likely in kilometers, use original logic
+                        const km = Math.floor(numValue);
+                        const meters = Math.round((numValue - km) * 1000);
+                        displayText = `${km}+${meters.toString().padStart(3, '0')}`;
+                    }
+                } catch (error) {
+                    console.error('Error formatting KP value:', error);
+                    displayText = 'KP';
+                }
+                
+                console.log('Creating style with text:', displayText, 'from value:', kpValue);
+                
+                return new ol.style.Style({
+                    image: new ol.style.Circle({
+                        radius: 6,
+                        fill: new ol.style.Fill({
+                            color: 'rgba(255, 0, 0, 0.8)'
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: 'white',
+                            width: 2
+                        })
+                    }),
+                    text: new ol.style.Text({
+                        font: 'bold 13px Arial, sans-serif',
+                        fill: new ol.style.Fill({
+                            color: '#000000'
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: '#FFFFFF',
+                            width: 4
+                        }),
+                        offsetY: -25,
+                        offsetX: 0,
+                        textAlign: 'center',
+                        textBaseline: 'bottom',
+                        text: displayText
+                    })
+                });
+            }
+
+            updateKPMarkersForZoom() {
+                // Update KP markers when zoom level changes
+                for (const routeId of this.selectedRoutes) {
+                    if (this.routeVisibility.get(routeId) && this.kpData[routeId]) {
+                        this.createKPMarkers(routeId);
+                    }
+                }
+            }
+
+            showKPMarkers(routeId) {
+                // Show KP markers for a route
+                console.log(`👁️ Showing KP markers for route ${routeId}...`);
+                
+                if (this.kpLayers[routeId]) {
+                    console.log(`📍 KP layer exists, making it visible...`);
+                    this.kpLayers[routeId].setVisible(true);
+                    console.log(`✅ KP markers now visible for route ${routeId}`);
+                } else if (this.kpData[routeId]) {
+                    console.log(`📊 KP data exists but no layer, creating markers...`);
+                    this.createKPMarkers(routeId);
+                } else {
+                    console.warn(`❌ No KP data or layer found for route ${routeId}`);
+                }
+            }
+
+            hideKPMarkers(routeId) {
+                // Hide KP markers for a route
+                if (this.kpLayers[routeId]) {
+                    this.kpLayers[routeId].setVisible(false);
+                }
+            }
+
+            showProgressModal() {
+                document.getElementById('progressModal').style.display = 'block';
+                this.initializeProgressSteps();
+            }
+
+            updateProgressModal(message, percentage) {
+                // Update progress message
+                const statusElement = document.querySelector('.current-status');
+                if (statusElement) {
+                    statusElement.textContent = message;
+                }
+                
+                // Update progress bar
+                const progressBar = document.querySelector('.progress-fill');
+                if (progressBar) {
+                    progressBar.style.width = `${percentage}%`;
+                }
+                
+                // Update percentage text
+                const percentageElement = document.querySelector('.progress-percentage');
+                if (percentageElement) {
+                    percentageElement.textContent = `${Math.round(percentage)}%`;
+                }
+                
+                console.log(`Progress: ${Math.round(percentage)}% - ${message}`);
+            }
+
+            closeProgressModal() {
+                document.getElementById('progressModal').style.display = 'none';
+                
+                // Stop all simulations
+                this.stopSimulatedProgress();
+                
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                    this.progressInterval = null;
+                }
+                
+                // Reset flags
+                this.resultsSummaryShown = false;
+                
+                // Reset modal header
+                const modalHeader = document.querySelector('.progress-modal-header h3');
+                if (modalHeader) {
+                    modalHeader.innerHTML = '🚀 Analyzing Through Genesis LLM 1.0';
+                }
+            }
+
+            initializeProgressSteps() {
+                const steps = [
+                    { id: 'sample_areas', title: 'Sample Area Generation', icon: '📐', description: 'Creating KP points and Voronoi polygons...' },
+                    { id: 'vector_analysis', title: 'Vector Analysis', icon: '🧭', description: 'Calculating azimuth and deflection angles...' },
+                    { id: 'terrain_analysis', title: 'Terrain Analysis', icon: '🏔️', description: 'Analyzing elevation, slope, and soil data...' },
+                    { id: 'vegetation_analysis', title: 'Vegetation Analysis', icon: '🌲', description: 'Processing NDVI and canopy data...' },
+                    { id: 'wildlife_analysis', title: 'Wildlife Analysis', icon: '🦌', description: 'Evaluating species occupancy models...' }
+                ];
+                
+                const stepsContainer = document.getElementById('analysisSteps');
+                stepsContainer.innerHTML = steps.map(step => `
+                    <div id="step-${step.id}" class="analysis-step pending">
+                        <div class="step-header">
+                            <div class="step-title">
+                                <span class="step-icon">${step.icon}</span>
+                                ${step.title}
+                            </div>
+                            <span class="step-status pending">Pending</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div id="progress-${step.id}" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="step-description">${step.description}</div>
+                    </div>
+                `).join('');
+            }
+
+            startSimulatedProgress() {
+                // Estimated times for each analysis step (in seconds)
+                this.analysisEstimates = {
+                    'sample_areas': 90,      // ~90 seconds for KP generation + sample areas
+                    'vector_analysis': 45,   // ~45 seconds for vector analysis
+                    'terrain_analysis': 60,  // Future: terrain analysis
+                    'vegetation_analysis': 75, // Future: vegetation analysis
+                    'wildlife_analysis': 30   // Future: wildlife analysis
+                };
+                
+                this.simulatedProgress = {};
+                this.simulationIntervals = {};
+                
+                // Start simulated progress for active steps only
+                ['sample_areas', 'vector_analysis'].forEach(stepId => {
+                    this.simulatedProgress[stepId] = 0;
+                    this.startStepSimulation(stepId);
+                });
+            }
+
+            startStepSimulation(stepId) {
+                const estimatedTime = this.analysisEstimates[stepId];
+                const updateInterval = 200; // Update every 200ms for smooth progress
+                const incrementPerUpdate = (100 / (estimatedTime * 1000 / updateInterval));
+                
+                // Start the step as "processing"
+                this.updateStepStatus(stepId, 'processing', 0);
+                
+                this.simulationIntervals[stepId] = setInterval(() => {
+                    this.simulatedProgress[stepId] += incrementPerUpdate;
+                    
+                    // Cap at 95% until real completion
+                    const displayProgress = Math.min(95, this.simulatedProgress[stepId]);
+                    
+                    this.updateStepProgress(stepId, displayProgress);
+                    
+                    // Stop simulation when we reach 95% (wait for real completion)
+                    if (displayProgress >= 95) {
+                        clearInterval(this.simulationIntervals[stepId]);
+                    }
+                }, updateInterval);
+            }
+
+            updateStepStatus(stepId, status, progress = null) {
+                const stepElement = document.getElementById(`step-${stepId}`);
+                const statusElement = stepElement?.querySelector('.step-status');
+                
+                if (stepElement && statusElement) {
+                    stepElement.className = `analysis-step ${status}`;
+                    statusElement.className = `step-status ${status}`;
+                    statusElement.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                    
+                    if (progress !== null) {
+                        this.updateStepProgress(stepId, progress);
+                    }
+                }
+            }
+
+            updateStepProgress(stepId, progress) {
+                const progressBar = document.getElementById(`progress-${stepId}`);
+                if (progressBar) {
+                    progressBar.style.width = `${progress}%`;
+                    
+                    if (progress > 0 && progress < 100) {
+                        progressBar.classList.add('processing');
+                    } else {
+                        progressBar.classList.remove('processing');
+                    }
+                }
+            }
+
+            stopSimulatedProgress() {
+                // Stop all simulation intervals
+                Object.values(this.simulationIntervals).forEach(interval => {
+                    if (interval) clearInterval(interval);
+                });
+                this.simulationIntervals = {};
+            }
+
+            startProgressTracking(projectId, routeId) {
+                this.showProgressModal();
+                this.resultsSummaryShown = false;
+                this.analysisComplete = false;
+                
+                // Start simulated progress immediately
+                this.startSimulatedProgress();
+                
+                this.progressInterval = setInterval(async () => {
+                    try {
+                        const response = await fetch(`${this.apiBaseUrl}/projects/${projectId}/routes/${routeId}/analysis-progress`);
+                        const progress = await response.json();
+                        
+                        // Update overall progress
+                        this.updateOverallProgress(progress);
+                        
+                        // Update real progress when steps actually complete
+                        Object.entries(progress.analysis_progress || {}).forEach(([analysisType, stepProgress]) => {
+                            if (stepProgress.status === 'completed') {
+                                // Stop simulation and show 100% for completed steps
+                                if (this.simulationIntervals[analysisType]) {
+                                    clearInterval(this.simulationIntervals[analysisType]);
+                                    delete this.simulationIntervals[analysisType];
+                                }
+                                
+                                this.updateStepStatus(analysisType, 'completed', 100);
+                                
+                                // Update description with real completion message
+                                const descriptionElement = document.getElementById(`step-${analysisType}`)?.querySelector('.step-description');
+                                if (descriptionElement && stepProgress.current_step) {
+                                    descriptionElement.textContent = stepProgress.current_step;
+                                }
+                            }
+                        });
+                        
+                        // Check for completion
+                        if (this.analysisComplete && progress.is_complete && !progress.has_errors) {
+                            this.stopSimulatedProgress();
+                            clearInterval(this.progressInterval);
+                            this.progressInterval = null;
+                        } else if (progress.has_errors) {
+                            this.stopSimulatedProgress();
+                            clearInterval(this.progressInterval);
+                            this.progressInterval = null;
+                            this.closeProgressModal();
+                        }
+                    } catch (error) {
+                        console.error('Progress tracking error:', error);
+                    }
+                }, 500);
+            }
+
+            updateOverallProgress(progress) {
+                const overallBar = document.getElementById('overallProgressBar');
+                const overallText = document.getElementById('overallProgressText');
+                
+                if (overallBar && overallText) {
+                    // Calculate simulated overall progress
+                    let totalSimulatedProgress = 0;
+                    let activeSteps = 0;
+                    
+                    // Only count steps that should be active (sample_areas and vector_analysis for now)
+                    const activeAnalyses = ['sample_areas', 'vector_analysis'];
+                    
+                    activeAnalyses.forEach(stepId => {
+                        if (progress.analysis_progress && progress.analysis_progress[stepId]) {
+                            if (progress.analysis_progress[stepId].status === 'completed') {
+                                totalSimulatedProgress += 100;
+                            } else {
+                                totalSimulatedProgress += this.simulatedProgress[stepId] || 0;
+                            }
+                        } else {
+                            totalSimulatedProgress += this.simulatedProgress[stepId] || 0;
+                        }
+                        activeSteps++;
+                    });
+                    
+                    const overallProgress = activeSteps > 0 ? totalSimulatedProgress / activeSteps : 0;
+                    
+                    overallBar.style.width = `${overallProgress}%`;
+                    overallText.textContent = `${Math.round(overallProgress)}% Complete (${progress.completed_analyses || 0}/${activeSteps} analyses)`;
+                    
+                    if (overallProgress > 0 && overallProgress < 100) {
+                        overallBar.classList.add('processing');
+                    } else {
+                        overallBar.classList.remove('processing');
+                    }
+                }
+                
+                // Show results summary when complete
+                if (progress.is_complete && progress.overall_progress === 100) {
+                    this.showResultsSummary(progress);
+                }
+            }
+
+            showResultsSummary(progress) {
+                // Don't show multiple times
+                if (this.resultsSummaryShown) return;
+                this.resultsSummaryShown = true;
+                
+                // Stop any remaining simulations
+                this.stopSimulatedProgress();
+                
+                // Ensure all active steps show 100%
+                ['sample_areas', 'vector_analysis'].forEach(stepId => {
+                    this.updateStepStatus(stepId, 'completed', 100);
+                });
+                
+                // Update modal header to show completion
+                const modalHeader = document.querySelector('.progress-modal-header h3');
+                if (modalHeader) {
+                    modalHeader.innerHTML = '🎉 Analysis Complete!';
+                }
+                
+                // Add results summary to the modal
+                const stepsContainer = document.getElementById('analysisSteps');
+                const summaryHtml = `
+                    <div class="analysis-results-summary" style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e8 100%); border-radius: 12px; border: 2px solid #4CAF50;">
+                        <h4 style="margin: 0 0 15px 0; color: #2e7d32; display: flex; align-items: center;">
+                            <span style="margin-right: 10px;">📊</span>
+                            Analysis Results Summary
+                        </h4>
+                        <div class="results-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div class="result-item">
+                                <strong>Sample Areas:</strong><br>
+                                <span style="color: #1976d2;">${this.lastAnalysisResult?.sample_areas_created || 'Processing...'} areas created</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>Total Area:</strong><br>
+                                <span style="color: #1976d2;">${this.lastAnalysisResult?.total_area_hectares?.toFixed(2) || 'Calculating...'} hectares</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>KP Points:</strong><br>
+                                <span style="color: #1976d2;">${this.lastAnalysisResult?.kp_points_created || 'Processing...'} points generated</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>Vector Analysis:</strong><br>
+                                <span style="color: #1976d2;">${this.lastAnalysisResult?.vector_analysis_points || 'Processing...'} points analyzed</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 15px;">
+                            <p style="margin: 0; color: #2e7d32; font-weight: 600;">
+                                ✅ Ready for terrain, vegetation, and wildlife analysis!
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                stepsContainer.innerHTML += summaryHtml;
+                
+                // Auto-close after showing results for 12 seconds (longer to read results)
+                setTimeout(() => {
+                    this.closeProgressModal();
+                }, 12000);
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        let pipelineApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            pipelineApp = new PipelineAnalysisApp();
+        });
+
+        // Global function for modal close
+        function closeProgressModal() {
+            if (pipelineApp) {
+                pipelineApp.closeProgressModal();
+            } else {
+                document.getElementById('progressModal').style.display = 'none';
+            }
+        }
+
+        // Placeholder analysis functions - these will be connected to PostGIS analysis
+        function generateCostAnalysis() {
+            console.log('Generating cost analysis...');
+            alert('Cost Analysis will connect to PostGIS database to calculate:\n- Total estimated costs from CSV data\n- Construction type breakdown\n- Cost per kilometer analysis');
+        }
+
+        function generateCrossings(type) {
+            console.log(`Generating ${type} crossings analysis...`);
+            alert(`${type.charAt(0).toUpperCase() + type.slice(1)} Crossings Analysis will:\n- Perform spatial intersection with ${type} layers\n- Count crossing points along route\n- Calculate impact assessments`);
+        }
+
+        function generateWildlife(species) {
+            console.log(`Generating ${species} occupancy analysis...`);
+            alert(`${species.charAt(0).toUpperCase() + species.slice(1)} Occupancy Analysis will:\n- Query existing CSV wildlife data\n- Calculate occupancy percentages along route\n- Generate habitat impact assessments`);
+        }
+
+        function generateVegetation(metric) {
+            console.log(`Generating ${metric} vegetation analysis...`);
+            alert(`${metric.charAt(0).toUpperCase() + metric.slice(1)} Analysis will:\n- Process satellite/LiDAR data\n- Calculate ${metric} statistics along route corridor\n- Generate vegetation impact reports`);
+        }
+
+        function generateSoil(metric) {
+            console.log(`Generating ${metric} soil analysis...`);
+            alert(`${metric.charAt(0).toUpperCase() + metric.slice(1)} Analysis will:\n- Query soil classification databases\n- Calculate ${metric} along route\n- Generate geotechnical assessments`);
+        }
+    </script>
+
+    <!-- Progress Modal -->
+    <div id="progressModal" class="progress-modal">
+        <div class="progress-modal-content">
+            <div class="progress-modal-header">
+                <h3>🚀 Analyzing Through Genesis LLM 1.0</h3>
+                <button class="close-modal" onclick="closeProgressModal()">&times;</button>
+            </div>
+            <div class="progress-modal-body">
+                <div class="overall-progress">
+                    <h4>Overall Progress</h4>
+                    <div class="progress-bar-container">
+                        <div id="overallProgressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div id="overallProgressText" class="progress-percentage">0% Complete</div>
+                </div>
+                
+                <div id="analysisSteps">
+                    <!-- Analysis steps will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1459 @@
+/* Global Box-Sizing Reset */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* General Body Styles */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #e0e0e0; /* Light grey background for the page */
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden; /* Prevent scrolling */
+    box-sizing: border-box;
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh + 15px); /* Extended by 15px downward */
+    width: 95%; /* Constrain to 95% of viewport width to respect boundary */
+    max-width: calc(100vw - 35px); /* Increased by 15px to prevent KP marker cutoff */
+    margin: 0 auto; /* Center the dashboard */
+    box-sizing: border-box;
+}
+
+/* Header Styles */
+.dashboard-header {
+    background-color: #f0f0f0; /* Lighter grey for the header */
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ccc;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden; /* Prevent header content from extending beyond bounds */
+    flex-wrap: wrap; /* Allow header items to wrap if needed */
+    gap: 10px; /* Add gap between wrapped items */
+}
+
+.control-item {
+    margin-right: 20px;
+    flex-shrink: 0; /* Prevent control items from shrinking too much */
+    min-width: 0; /* Allow content to shrink if absolutely necessary */
+}
+
+/* Text Box Items - inline with controls */
+.text-box-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 20px;
+    flex-shrink: 0;
+    min-width: 90px;
+    background-color: transparent;
+}
+
+.text-box-item label {
+    font-size: 11px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 3px;
+    text-align: center;
+    white-space: nowrap;
+    display: block;
+}
+
+.dynamic-text-box {
+    background-color: #ffffff;
+    border: 2px solid #003366;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #003366;
+    text-align: center;
+    min-height: 20px;
+    min-width: 70px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+.dynamic-text-box:hover {
+    border-color: #003366;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+}
+
+.control-item label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #333;
+}
+
+.dropdown-style {
+    background-color: #003366; /* Dark blue background */
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.slider-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.slider-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.range-slider-container {
+    width: 250px;
+}
+
+.range-values {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.range-slider {
+    position: relative;
+    height: 40px;
+}
+
+.range-slider input[type="range"] {
+    position: absolute;
+    width: 100%;
+    height: 6px;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.range-slider input[type="range"]::-webkit-slider-track {
+    width: 100%;
+    height: 6px;
+    background: #ddd;
+    border-radius: 3px;
+}
+
+.range-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #003366;
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.range-slider input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    background: #ddd;
+    border-radius: 3px;
+    border: none;
+}
+
+.range-slider input[type="range"]::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #003366;
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Style the track between the two thumbs */
+.range-slider::before {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: #ddd;
+    border-radius: 3px;
+    z-index: 1;
+}
+
+.range-slider::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    height: 6px;
+    background: #003366;
+    border-radius: 3px;
+    z-index: 2;
+    left: var(--start, 0%);
+    width: calc(var(--end, 100%) - var(--start, 0%));
+}
+
+/* Main Content Styles */
+.dashboard-main {
+    display: flex;
+    flex-grow: 1;
+    padding: 20px;
+    gap: 20px;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: hidden; /* Prevent content from extending beyond container */
+}
+
+.main-panel-left {
+    flex: 2;
+    background: white;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0; /* Allow flex item to shrink below content size */
+    overflow: hidden; /* Prevent content overflow */
+}
+
+.main-panel-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+    min-width: 0; /* Allow flex item to shrink below content size */
+    overflow: hidden; /* Prevent content overflow */
+}
+
+.right-panel-top,
+.right-panel-bottom {
+    flex: 1;
+    background: white;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.visualization-container {
+    padding: 15px;
+    box-sizing: border-box;
+    overflow: visible; /* Allow content to show, especially bottom borders */
+}
+
+.visualization-profile-container {
+    width: 100%;
+    height: 170px;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    overflow: hidden; /* Prevent content overflow */
+}
+
+/* Map Section */
+.map-section {
+    width: 100%;
+    height: 250px;
+    border-bottom: 2px solid #ccc;
+    position: relative;
+    margin-top: -10px;
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent map from extending beyond bounds */
+}
+
+.map-controls {
+    position: absolute;
+    top: 12px;
+    right: 0px;
+    z-index: 1000;
+    background: white;
+    padding: 8px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.map-controls label {
+    font-size: 12px;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+.map-controls select {
+    font-size: 12px;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+.pipeline-map {
+    width: 100%;
+    height: 250px;
+    background: #f0f0f0;
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent map content from extending beyond bounds */
+}
+
+.viz-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Push content to bottom */
+    padding: 10px 20px 2.5px 20px; /* Reduced top padding, 2.5px bottom margin above green line */
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent content overflow */
+}
+
+.viz-placeholder {
+    font-style: italic;
+    color: #666;
+    text-align: center;
+    margin: 0;
+}
+
+/* KP Range Indicator */
+.kp-range-indicator {
+    position: relative;
+    height: 60px;
+    border-top: 1px solid #ccc;
+    background: #f9f9f9;
+    box-sizing: border-box;
+    overflow: visible; /* Allow KP markers to be visible */
+}
+
+.kp-line-left,
+.kp-line-right {
+    display: none;
+}
+
+.kp-line-left {
+    left: 50px;
+}
+
+.kp-line-right {
+    right: 50px;
+}
+
+.kp-labels {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.kp-label-left,
+.kp-label-right {
+    display: none;
+}
+
+.kp-label-left {
+    margin-left: 30px;
+}
+
+.kp-label-right {
+    margin-right: 30px;
+}
+
+/* Grid Lines */
+.grid-lines-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+    width: 100%; /* Ensure full width */
+    box-sizing: border-box;
+}
+
+.grid-line {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    background: #d3d3d3; /* Light grey */
+    opacity: 0.7;
+    height: 100%;
+}
+
+.grid-line.major {
+    background: #b0b0b0; /* Slightly darker for major intervals */
+    width: 2px;
+}
+
+/* Extend grid lines to full visualization area */
+.visualization-container .grid-line {
+    height: calc(100% - 60px); /* Full height minus the KP indicator area */
+}
+
+/* KP Markers */
+.kp-markers {
+    position: absolute;
+    bottom: 35px;
+    left: 0;
+    right: 0;
+    height: 15px;
+    z-index: 3;
+    padding: 0 30px; /* Add padding to prevent text cutoff */
+    box-sizing: border-box;
+    overflow: visible; /* Ensure text can extend if needed */
+}
+
+.kp-marker {
+    position: absolute;
+    font-size: 10px;
+    color: #666;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    /* Ensure text doesn't get cut off at edges */
+    min-width: 40px;
+    text-align: center;
+}
+
+/* Special positioning for edge markers to prevent cutoff */
+.kp-marker.first-marker {
+    transform: translateX(0); /* Left-align the first marker */
+}
+
+.kp-marker.last-marker {
+    transform: translateX(-100%); /* Right-align the last marker */
+}
+
+.kp-marker.major {
+    font-weight: bold;
+    color: #333;
+}
+
+/* Panel Content */
+.panel-content {
+    height: 100%;
+    padding: 15px 15px 5px 15px; /* Reduced bottom padding to prevent text overlap with border */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-content h3 {
+    margin: 0 0 15px 0;
+    color: #003366;
+    border-bottom: 2px solid #003366;
+    padding: 0 0 5px 0; /* Ensure consistent padding */
+    text-align: left; /* Ensure left alignment */
+    font-size: 16px; /* Consistent font size */
+    font-weight: bold; /* Consistent weight */
+    line-height: 1.2; /* Consistent line height for alignment */
+    position: relative;
+    top: 0; /* Ensure both headers start at the same vertical position */
+}
+
+.summary-item {
+    margin-bottom: 10px;
+    padding: 8px;
+    background: #f9f9f9;
+    border-radius: 4px;
+    border-left: 3px solid #003366;
+}
+
+.summary-item strong {
+    color: #003366;
+}
+
+/* KP Text Labels on Map */
+.kp-text-label {
+    background: none !important;
+    border: none !important;
+}
+
+.kp-label-text {
+    background: rgba(255, 255, 255, 0.9);
+    color: #000;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #000;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    white-space: nowrap;
+}
+
+/* Map rotation styles */
+.pipeline-map {
+    transition: transform 0.8s ease-in-out;
+    transform-origin: center center;
+}
+
+/* Rotate the entire map container 180° for better UX */
+.map-rotated {
+    transform: rotate(180deg);
+    transform-origin: center center;
+}
+
+/* Keep specific controls in normal orientation when map is rotated */
+.map-rotated .ol-zoom {
+    transform: rotate(180deg);
+    transform-origin: center center;
+}
+
+.map-rotated .map-controls {
+    transform: rotate(180deg);
+    transform-origin: center center;
+}
+
+.map-rotated .ol-attribution {
+    transform: rotate(180deg);
+    transform-origin: center center;
+}
+
+/* KP labels should display normally with proper coordinate conversion */
+.kp-label-text {
+    /* No rotation needed - coordinate conversion handles proper positioning */
+    display: inline-block;
+}
+
+/* Counter-rotate KP labels when map is rotated 180° to keep them readable */
+.map-rotated .kp-label-text {
+    transform: rotate(180deg);
+    transform-origin: center center;
+    display: inline-block;
+}
+
+.main-panel-left {
+    flex-basis: 70%;
+    border: 2px solid #003366; /* Dark blue border */
+    background-color: #fff;
+}
+
+.main-panel-right {
+    flex-basis: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.right-panel-top {
+    flex-basis: 48%; /* Slightly smaller to give more space to bottom panel */
+    border: 2px solid #003366; /* Dark blue border */
+    background-color: #fff;
+}
+
+.right-panel-bottom {
+    flex-basis: 52%; /* Slightly larger to accommodate terrain widget bottom line */
+    border: 2px solid #003366 !important; /* Dark blue border - force override */
+    background-color: #fff;
+    margin-top: -10px; /* Move entire terrain container up by 10 pixels */
+}
+
+/* Map rotation styles - rotate map content but keep controls normal */
+.ol-viewport {
+    transition: transform 0.3s ease;
+}
+
+/* Ensure map controls remain in normal orientation */
+.ol-zoom,
+.ol-control,
+.map-controls {
+    /* Keep controls in normal orientation for usability */
+    position: relative;
+    z-index: 1000;
+}
+
+/* Attribution remains in normal orientation since base tiles aren't rotated */
+
+/* Loading and Error Message Styles */
+.loading-message {
+    padding: 20px;
+    text-align: center;
+    font-size: 16px;
+    color: #666;
+    background: #f0f8ff;
+    border: 2px dashed #003366;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.error-message {
+    padding: 15px;
+    background: #ffe6e6;
+    border: 2px solid #ff4444;
+    border-radius: 8px;
+    color: #cc0000;
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 10px 0;
+}
+
+.error-message strong {
+    color: #990000;
+}
+
+.chart-item {
+    margin-bottom: 10px;
+    padding: 8px;
+    background: #f0f8ff;
+    border-radius: 4px;
+    border-left: 3px solid #4CAF50;
+}
+
+.chart-item strong {
+    color: #2E7D32;
+}
+
+/* KML Centerline Styling */
+.kml-centerline {
+    /* Additional styling for KML centerlines */
+    filter: drop-shadow(0 0 2px rgba(0,0,0,0.3));
+    z-index: 100; /* Ensure centerlines appear behind data points but above base map */
+}
+
+/* Map layer ordering */
+.ol-layer {
+    /* Ensure proper layering of map elements */
+    z-index: 200;
+}
+
+.leaflet-marker-pane {
+    /* KP markers should be on top */
+    z-index: 300;
+}
+
+/* Terrain Profile Styles */
+.terrain-profile-container {
+    width: 100%;
+    height: 180px; /* Increased to accommodate 160px chart + header space */
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin-bottom: 5px; /* Changed from negative to positive margin for better spacing */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.terrain-profile-header {
+    margin-bottom: 5px; /* Reduced margin for tighter spacing */
+}
+
+.terrain-profile-header h5 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: left;
+    padding-left: 0;
+}
+
+.terrain-profile-chart {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    min-height: 160px; /* Increased to properly display terrain data */
+    max-height: 160px; /* Increased to properly display terrain data */
+}
+
+.elevation-axis {
+    width: 60px;
+    background: #f0f0f0;
+    border-right: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px;
+    font-size: 10px;
+    color: #666;
+    text-align: right;
+    box-sizing: border-box;
+}
+
+.elevation-label {
+    line-height: 1;
+    margin: 2px 0;
+}
+
+.profile-canvas {
+    flex: 1;
+    position: relative;
+    background: #fff;
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent SVG from extending beyond bounds */
+}
+
+#terrain-svg {
+    width: 100%;
+    height: 160px; /* Increased to match chart container for proper scaling */
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%; /* Ensure SVG doesn't exceed container width */
+}
+
+.terrain-no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* Soil Classification Banner Styles */
+.soil-classification-banner {
+    width: 100%;
+    height: 50px;
+    margin-top: 5px; /* Changed to positive margin for better spacing */
+    margin-bottom: 5px; /* Changed to positive margin for better spacing */
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.soil-banner-header {
+    margin-bottom: 1px; /* Further reduced margin to align with blue line */
+}
+
+.soil-banner-header h5 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: left;
+    padding-left: 0;
+}
+
+.soil-banner-container {
+    width: 100%;
+    height: 32px; /* Increased to match forestry banner active area */
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+    box-sizing: border-box;
+    max-width: 100%; /* Ensure banner doesn't exceed container width */
+}
+
+.soil-segment {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    border-right: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
+}
+
+.soil-segment:last-child {
+    border-right: none;
+}
+
+.soil-segment:hover {
+    filter: brightness(1.1);
+    transform: scaleY(1.1);
+    z-index: 10;
+}
+
+.soil-banner-no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #999;
+    font-style: italic;
+    font-size: 11px;
+    background: #f9f9f9;
+}
+
+/* Construction Type Banner Styles */
+.construction-type-banner {
+    width: 100%;
+    height: 50px; /* Same height as other banners */
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin-bottom: 2px; /* Reduced from 5px to move up */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.construction-banner-header {
+    margin-bottom: 3px;
+}
+
+.construction-banner-header h5 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.construction-banner-container {
+    width: 100%;
+    height: 32px; /* Active banner area - matches other banners */
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.construction-banner-no-data {
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.construction-segment {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    border-right: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
+    line-height: 28px; /* Text height as requested */
+}
+
+.construction-segment:last-child {
+    border-right: none;
+}
+
+.construction-segment:hover {
+    filter: brightness(1.1);
+    transform: scaleY(1.1);
+    z-index: 10;
+}
+
+/* Construction Type Colors */
+.construction-dry-land { background-color: #4CAF50; } /* Green - easy */
+.construction-low-lying { background-color: #FFEB3B; } /* Yellow */
+.construction-hdb { background-color: #FF9800; } /* Orange - medium risk */
+.construction-hdd { background-color: #F44336; } /* Red */
+.construction-unknown { background-color: #808080; } /* Grey */
+
+/* Soil Classification Colors */
+.soil-clay { background-color: #8B4513; }
+.soil-sand { background-color: #F4A460; }
+.soil-silt { background-color: #D2B48C; }
+.soil-gravel { background-color: #696969; }
+.soil-rock { background-color: #2F4F4F; }
+.soil-organic { background-color: #654321; }
+.soil-till { background-color: #A0522D; }
+.soil-bedrock { background-color: #1C1C1C; }
+.soil-unknown { background-color: #808080; }
+
+/* Canopy Height Profile Styles */
+.canopy-height-profile {
+    width: 100%;
+    height: 130px;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin-top: 5px; /* Changed to positive margin for better spacing */
+    margin-bottom: 5px; /* Changed to positive margin for better spacing */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.canopy-profile-header {
+    margin-bottom: 3px;
+}
+
+.canopy-profile-header h5 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.canopy-profile-container {
+    flex: 1;
+    position: relative;
+    background: #f8f8f8;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.canopy-profile-no-data {
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* Forestry Type Banner Styles */
+.forestry-type-banner {
+    width: 100%;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin-top: 5px; /* Changed to positive margin for better spacing */
+    margin-bottom: 5px; /* Changed to positive margin for better spacing */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.forestry-banner-header {
+    margin-bottom: 3px;
+}
+
+.forestry-banner-header h5 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.forestry-banner-container {
+    flex: 1;
+    position: relative;
+    background: #f8f8f8;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.forestry-banner-no-data {
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+}
+
+.forestry-segment {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    border-right: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
+}
+
+/* Forestry Type Colors */
+.forest-coniferous { background-color: #0F4C3A; }
+.forest-deciduous { background-color: #228B22; }
+.forest-mixed { background-color: #32CD32; }
+.forest-pine { background-color: #1B4332; }
+.forest-spruce { background-color: #2D5016; }
+.forest-fir { background-color: #355E3B; }
+.forest-cedar { background-color: #4A5D23; }
+.forest-birch { background-color: #7CB342; }
+.forest-aspen { background-color: #8BC34A; }
+.forest-maple { background-color: #689F38; }
+.forest-oak { background-color: #558B2F; }
+.forest-poplar { background-color: #9CCC65; }
+.forest-unknown { background-color: #808080; }
+
+/* Terrain Compass Styles - Restructured Layout */
+.terrain-compass-container {
+    display: flex;
+    height: 100%;
+    padding: 0px 10px 5px 10px; /* Reduced top padding by additional 5px to move widget up */
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent content overflow */
+    max-width: 100%; /* Ensure container doesn't exceed parent width */
+    gap: 0; /* Remove gap, handled by individual sections */
+    position: relative; /* Enable absolute positioning for labels */
+}
+
+/* Left section - contains legend, compass, and stats */
+.terrain-widget-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between; /* Space between legend, compass, and stats */
+    min-width: 0;
+    padding: 5px;
+}
+
+/* Legend moved to top, side by side */
+.compass-legend-top {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 0px; /* Reduced by additional 5px to move content up */
+    font-size: 10px;
+    justify-content: center;
+}
+
+.compass-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0; /* Allow flex item to shrink */
+    overflow: hidden; /* Prevent content overflow */
+}
+
+/* Grey divider line (half width) */
+.terrain-divider {
+    width: 1px;
+    background: #ccc;
+    margin: 0 10px;
+    flex-shrink: 0;
+}
+
+/* Right section - pie chart matching left structure */
+.terrain-widget-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; /* Center the pie chart */
+    min-width: 0;
+    padding: 5px;
+}
+
+/* Pie chart section - matches compass section */
+.pie-chart-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Pie chart circle - matches compass circle */
+.pie-chart-circle {
+    width: 150px;
+    height: 150px;
+    border: 3px solid #ccc;
+    border-radius: 50%;
+    position: relative;
+    background: #f9f9f9;
+    margin-bottom: 5px; /* Reduced to move legend up */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Stats section for legend - matches terrain-stats */
+.pie-chart-stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0;
+    border: none;
+    min-width: 0;
+    overflow: hidden;
+    margin-top: 0px; /* Reduced by additional 5px to move legend up */
+}
+
+/* Ensure pie chart has same sizing constraints as compass */
+.pie-chart-content svg {
+    width: 150px; /* Match compass size exactly */
+    height: 150px;
+    max-width: 150px;
+    max-height: 150px;
+}
+
+/* Pie chart content - fills the circle */
+.pie-chart-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pie-slice {
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.pie-slice:hover {
+    opacity: 0.8;
+}
+
+.pie-chart-legend {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Style legend items to match terrain stat rows exactly */
+.pie-legend-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px; /* Match terrain-stat-row spacing */
+    font-size: 11px; /* Match terrain stats font size */
+}
+
+.pie-legend-label {
+    font-weight: bold;
+    color: #333;
+    min-width: 60px; /* Match terrain-stat-label width */
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between color and text */
+}
+
+.pie-legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.pie-legend-values {
+    display: flex;
+    font-family: monospace; /* Match terrain stats */
+}
+
+.pie-legend-value {
+    text-align: center;
+    min-width: 45px; /* Match terrain-stat-value width */
+    font-weight: bold;
+    color: #003366;
+}
+
+.pie-chart-no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+    font-style: italic;
+    font-size: 12px; /* Match terrain stats size */
+    text-align: center;
+}
+
+.compass-circle {
+    width: 150px; /* Reduced from 200px to fit better */
+    height: 150px;
+    border: 3px solid #ccc;
+    border-radius: 50%;
+    position: relative;
+    background: #f9f9f9;
+    margin-bottom: 0px; /* Reduced by additional 5px to move stats up */
+}
+
+.compass-direction {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center;
+    z-index: 2;
+}
+
+.pipeline-direction {
+    width: 120px; /* Reduced from 160px to match smaller compass */
+    height: 6px;
+    background: #000;
+    margin-left: -60px; /* Adjusted for smaller width */
+    margin-top: -3px;
+    border-radius: 3px;
+    /* Pipeline stays horizontal - no rotation */
+}
+
+.slope-aspect {
+    width: 4px;
+    height: 60px; /* Reduced from 80px to match smaller compass */
+    background: #ff0000;
+    margin-left: -2px;
+    margin-top: -60px; /* Adjusted for smaller height */
+    border-radius: 2px;
+    transition: transform 0.3s ease;
+    transform-origin: bottom center;
+}
+
+.compass-labels {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    font-size: 16px;
+    font-weight: bold;
+    color: #666;
+    transition: transform 0.3s ease;
+    transform-origin: center center;
+}
+
+.compass-n { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); }
+.compass-e { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+.compass-s { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); }
+.compass-w { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+
+/* Old compass legend styles removed - now using compass-legend-top */
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-line {
+    border-radius: 2px;
+}
+
+.pipeline-legend {
+    width: 18px;
+    height: 3px;
+    background: #000;
+}
+
+.slope-legend {
+    width: 18px;
+    height: 3px;
+    background: #ff0000;
+}
+
+.terrain-stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0; /* Remove padding since it's now at bottom */
+    border: none; /* Remove border since layout changed */
+    min-width: 0; /* Allow flex item to shrink */
+    overflow: hidden; /* Prevent content overflow */
+    margin-top: 0px; /* Reduced by additional 5px to move stats up */
+}
+
+.terrain-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+.terrain-stat-label {
+    font-weight: bold;
+    color: #333;
+    min-width: 60px; /* Reduced for more compact layout */
+}
+
+.terrain-stat-values {
+    display: flex;
+    gap: 15px;
+    font-family: monospace;
+}
+
+.terrain-stat-value {
+    text-align: center;
+    min-width: 45px;
+}
+
+.terrain-stat-header {
+    font-size: 10px;
+    font-weight: bold;
+    color: #666;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 60px; /* Reduced padding for more compact layout */
+}
+
+.terrain-stat-header span {
+    text-align: center;
+    min-width: 45px;
+}
+
+.terrain-compass-no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* Wildlife Bar Graph Styles */
+.wildlife-bar-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 5px 0;
+}
+
+.wildlife-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wildlife-label {
+    font-weight: bold;
+    color: #003366;
+    min-width: 80px;
+    font-size: 12px;
+    text-align: left;
+}
+
+.wildlife-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.wildlife-bar-bg {
+    flex: 1;
+    height: 18px;
+    background: #e0e0e0;
+    border-radius: 9px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #ccc;
+}
+
+.wildlife-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+    border-radius: 9px;
+    transition: width 0.3s ease;
+    min-width: 2px;
+}
+
+.wildlife-percentage {
+    font-weight: bold;
+    color: #003366;
+    font-size: 11px;
+    min-width: 35px;
+    text-align: right;
+}
+
+/* Steelhead Graph Styles */
+.steelhead-graph-container {
+    margin-top: 15px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    width: 100%;
+}
+
+.steelhead-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #003366;
+    margin: 0 0 5px 0;
+    text-align: left;
+}
+
+.steelhead-graph {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.steelhead-svg {
+    border: 1px solid #e0e0e0;
+    background: white;
+    border-radius: 4px;
+}
+
+.steelhead-no-data {
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    padding: 20px;
+}
+
+/* Custom Tooltip Styles */
+.custom-tooltip {
+    position: absolute;
+    background: #ffffff;
+    border: 2px solid #003366;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    pointer-events: none;
+    white-space: pre-line;
+    min-width: 200px;
+    max-width: 300px;
+    font-family: Arial, sans-serif;
+}
+
+.custom-tooltip::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #003366;
+}
+
+.custom-tooltip::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 6px solid #ffffff;
+}

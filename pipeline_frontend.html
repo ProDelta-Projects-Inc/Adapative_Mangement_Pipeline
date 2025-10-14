@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Route Management System</title>
+    
+    <!-- OpenLayers CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css" type="text/css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/pipeline_frontend.css">
+</head>
+<body>
+    <!-- Main Header Navigation -->
+    <header class="main-header">
+        <nav class="top-nav">
+            <div class="nav-section">
+                <div class="nav-item dropdown">
+                    <button class="nav-button">Portfolio</button>
+                    <div class="dropdown-content">
+                        <a href="#projects">Projects</a>
+                        <a href="#reports">Reports</a>
+                        <a href="#analytics">Analytics</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <select id="project-selector" class="nav-button" style="background: none; border: none; color: white; font-size: 14px; cursor: pointer; padding: 8px 12px;">
+                        <option value="" style="color: black;">-- Create New Project --</option>
+                    </select>
+                    <style>
+                        #project-selector option {
+                            color: black !important;
+                            background-color: white !important;
+                        }
+                        #project-selector option:checked {
+                            background-color: #007bff !important;
+                            color: white !important;
+                        }
+                    </style>
+                </div>
+            </div>
+            
+            <div class="nav-section right">
+                <span class="user-info">User Name</span>
+                <a href="#tutorials" class="nav-link">Tutorials</a>
+                <a href="#logout" class="nav-link">Logout</a>
+            </div>
+        </nav>
+        
+        <!-- Secondary Navigation -->
+        <nav class="secondary-nav">
+            <div class="nav-tabs">
+                <a href="#project-mgmt" class="tab-link active">Project Management</a>
+                <a href="#well-pad" class="tab-link">Well Pad</a>
+                <a href="#pipeline" class="tab-link">Pipeline</a>
+                <a href="#permit-docs" class="tab-link">Permit Documentation</a>
+                <a href="#construction" class="tab-link">Construction</a>
+                <a href="#photo-gallery" class="tab-link">Photo Gallery</a>
+                <a href="#mobile-data" class="tab-link">Mobile Data</a>
+            </div>
+            
+            <div class="nav-tabs right">
+                <a href="#safety" class="tab-link">Safety</a>
+                <a href="#tracker" class="tab-link">Tracker</a>
+                <a href="#checklist" class="tab-link">Checklist Select</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Map Section -->
+        <section class="map-section">
+            <div class="map-header">
+                <h2>Pipeline Route Map</h2>
+                <div class="map-controls">
+                    <select id="map-view-selector" class="control-select">
+                        <option value="satellite">Satellite View</option>
+                        <option value="terrain">Terrain View</option>
+                        <option value="street">Street View</option>
+                    </select>
+                    <button id="refresh-map-btn" class="control-select" style="margin-left: 10px; cursor: pointer;">Refresh Map</button>
+                    <button id="reload-routes-btn" class="control-select" style="margin-left: 10px; cursor: pointer;">Reload Routes</button>
+                </div>
+            </div>
+            
+            <!-- OpenLayers Map Container -->
+            <div id="map" class="map-container">
+            </div>
+            
+            <!-- Pipeline Route Legend -->
+            <div class="route-legend">
+                <h4>Pipeline Routes</h4>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color option1"></span>
+                        <span class="legend-label">Option 1</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color option2"></span>
+                        <span class="legend-label">Option 2</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color option3"></span>
+                        <span class="legend-label">Option 3</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Panel -->
+        <section class="bottom-panel">
+            <!-- Left Panel - Project Information -->
+            <div class="left-panel">
+                <div class="form-section">
+                    
+                    <div class="form-group">
+                        <label for="project-name">Project Name:</label>
+                        <input type="text" id="project-name" class="form-input" placeholder="Enter project name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="development-year">Development Year:</label>
+                        <input type="number" id="development-year" class="form-input" placeholder="2024">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="row-type">ROW Type:</label>
+                        <select id="row-type" class="form-select">
+                            <option value="">(Drop down) Single Line, Multi line</option>
+                            <option value="single">Single Line</option>
+                            <option value="multi">Multi Line</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="province">Province/Territory:</label>
+                        <select id="province" class="form-select">
+                            <option value="">Select province/territory</option>
+                            <option value="AB">Alberta</option>
+                            <option value="BC">British Columbia</option>
+                            <option value="MB">Manitoba</option>
+                            <option value="NB">New Brunswick</option>
+                            <option value="NL">Newfoundland and Labrador</option>
+                            <option value="NS">Nova Scotia</option>
+                            <option value="NT">Northwest Territories</option>
+                            <option value="NU">Nunavut</option>
+                            <option value="ON">Ontario</option>
+                            <option value="PE">Prince Edward Island</option>
+                            <option value="QC">Quebec</option>
+                            <option value="SK">Saskatchewan</option>
+                            <option value="YT">Yukon</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Status:</label>
+                        <select id="status" class="form-select">
+                            <option value="">Select project status</option>
+                            <option value="Concept">Concept</option>
+                            <option value="Pre-FEED">Pre-FEED</option>
+                            <option value="FEED">FEED</option>
+                            <option value="Final Designs/Permitting">Final Designs/Permitting</option>
+                            <option value="Tenure">Tenure</option>
+                            <option value="Construction">Construction</option>
+                            <option value="Commissioning">Commissioning</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pipeline-diameter">Pipeline Diameter:</label>
+                        <select id="pipeline-diameter" class="form-select">
+                            <option value="">Select diameter</option>
+                            <option value="12">12 inches</option>
+                            <option value="16">16 inches</option>
+                            <option value="20">20 inches</option>
+                            <option value="24">24 inches</option>
+                            <option value="30">30 inches</option>
+                            <option value="36">36 inches</option>
+                            <option value="42">42 inches</option>
+                            <option value="48">48 inches</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="custom-diameter-group" style="display: none;">
+                        <label for="custom-diameter">Custom Diameter (inches):</label>
+                        <input type="number" id="custom-diameter" class="form-input" placeholder="Enter diameter" min="1" max="100" step="0.1">
+                    </div>
+                    
+                    <div class="form-group" id="pipeline-usage-group">
+                        <label for="pipeline-usage">Pipeline Usage:</label>
+                        <select id="pipeline-usage" class="form-select">
+                            <option value="">Select usage</option>
+                            <option value="oil">Oil</option>
+                            <option value="condensate">Condensate</option>
+                            <option value="sweet_gas">Sweet Gas</option>
+                            <option value="sour_gas">Sour Gas</option>
+                            <option value="co2">CO2</option>
+                            <option value="hydrogen">Hydrogen</option>
+                            <option value="fresh_water">Fresh Water</option>
+                            <option value="produced_water">Produced Water</option>
+                        </select>
+                        <small class="form-help">What commodity will this pipeline transport</small>
+                    </div>
+                    
+                    <!-- Multi-line pipeline section -->
+                    <div class="form-group" id="multiline-pipelines-group" style="display: none;">
+                        <label>Pipeline Specifications:</label>
+                        <div id="pipeline-list" class="pipeline-list">
+                            <!-- Dynamic pipeline entries will be added here -->
+                        </div>
+                        <button type="button" id="add-pipeline-btn" class="form-button">+ Add Pipeline</button>
+                        <small class="form-help">Add multiple pipelines for multi-line corridors</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="row-width">Proposed ROW Width (m):</label>
+                        <input type="number" id="row-width" class="form-input" placeholder="Enter ROW width in meters" min="1" max="200" step="0.1" value="30">
+                        <small class="form-help">Right-of-Way width in meters for area calculations</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="flow-direction">KP Direction:</label>
+                        <select id="flow-direction" class="form-select">
+                            <option value="">Select KP direction</option>
+                            <option value="north">North</option>
+                            <option value="south">South</option>
+                            <option value="east">East</option>
+                            <option value="west">West</option>
+                            <option value="northeast">Northeast</option>
+                            <option value="northwest">Northwest</option>
+                            <option value="southeast">Southeast</option>
+                            <option value="southwest">Southwest</option>
+                        </select>
+                        <small class="form-help">Direction that KP values increase along the route</small>
+                    </div>
+                    
+                </div>
+                
+            </div>
+
+            <!-- Right Panel - Project Actions -->
+            <div class="right-panel">
+                <div class="actions-container">
+                    <h3>Route Options</h3>
+                    
+                    <!-- Action Buttons Row -->
+                    <div class="action-buttons-row" style="display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap;">
+                        <button type="button" id="add-new-route-btn" class="small-action-btn" style="background-color: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; min-width: 80px; transition: all 0.2s ease;" onmouseover="this.style.backgroundColor='#0056b3'" onmouseout="this.style.backgroundColor='#007bff'">
+                            + Add Route
+                        </button>
+                        <button type="button" id="simple-analytics-btn" class="small-action-btn" style="background-color: #28a745; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; min-width: 80px; transition: all 0.2s ease;" onmouseover="this.style.backgroundColor='#1e7e34'" onmouseout="this.style.backgroundColor='#28a745'">
+                            📊 Analytics
+                        </button>
+                        <button type="button" id="genesis-analysis-btn" class="small-action-btn" style="background-color: #6f42c1; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; min-width: 80px; transition: all 0.2s ease;" onmouseover="this.style.backgroundColor='#5a32a3'" onmouseout="this.style.backgroundColor='#6f42c1'">
+                            🧠 Genesis
+                        </button>
+                    </div>
+                    
+                    <!-- Existing Options List -->
+                    <div class="existing-options" id="existing-options">
+                        <h4>Current Route Options</h4>
+                        <div class="options-list" id="options-list">
+                            <div class="no-options-message" id="no-options-message">
+                                <p>No route options added yet. Add your first option below.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add New Route Option Modal -->
+    <div id="add-route-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Add New Route Option</h3>
+                <span class="modal-close" id="close-add-route-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal-option-no">Option Description:</label>
+                    <input type="text" id="modal-option-no" class="form-input" placeholder="Enter option description (e.g., Option 1)">
+                    <small class="form-help">Brief description of this route option</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-upload-kml">Upload Route File:</label>
+                    <input type="file" id="modal-upload-kml" class="form-file" accept=".kml">
+                    <small class="form-help">Upload KML file containing route geometry</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-option-benefits">Option Benefits:</label>
+                    <textarea id="modal-option-benefits" class="form-textarea" rows="4" placeholder="Describe the perceived benefits of this route option during planning (e.g., shorter distance, avoids sensitive areas, lower construction costs, etc.)"></textarea>
+                    <small class="form-help">Document the advantages and benefits of this route option</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="form-button secondary-btn" id="cancel-add-route-btn">Cancel</button>
+                <button type="button" class="form-button primary-btn" id="save-route-modal-btn">Save Route Option</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Analytics Modal -->
+    <div id="analytics-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📊 Simple Route Analytics</h3>
+                <span class="modal-close" id="close-analytics-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="analytics-content">
+                    <p>Loading analytics...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="form-button secondary-btn" id="close-analytics-btn">Close</button>
+                <button type="button" class="form-button primary-btn" id="export-analytics-btn">Export Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OpenLayers JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="assets/pipeline_frontend.js"></script>
+</body>
+</html>

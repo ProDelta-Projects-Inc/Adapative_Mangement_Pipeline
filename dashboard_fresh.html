@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Dashboard</title>
+    <link rel="stylesheet" href="assets/custom.css?v=7">
+    <!-- OpenLayers CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css" type="text/css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <!-- HEADER CONTAINER -->
+            <div class="header-container" style="display: flex; align-items: center; justify-content: flex-start; width: 100%; background: #f0f0f0; padding: 10px; border-radius: 5px; gap: 20px;">
+                
+                <!-- LEFT SECTION: CONTROLS -->
+                <div class="header-left" style="display: flex; align-items: center; gap: 20px;">
+                    <div class="control-item">
+                        <label for="route-selection">Route Selection</label>
+                        <select id="route-selection" class="dropdown-style"></select>
+                    </div>
+                    <div class="control-item">
+                        <label for="spread-no">Spread No.</label>
+                        <select id="spread-no" class="dropdown-style"></select>
+                    </div>
+                    <div class="control-item slider-container">
+                        <label for="kp-range">KP Range</label>
+                        <div class="slider-wrapper">
+                            <div class="range-slider-container">
+                                <div class="range-values">
+                                    <span id="kp-start-value">0</span>
+                                    <span id="kp-end-value">100</span>
+                                </div>
+                                <div class="range-slider">
+                                    <input type="range" id="kp-start-slider" min="0" max="1000" value="0" step="10">
+                                    <input type="range" id="kp-end-slider" min="0" max="1000" value="100" step="10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- MIDDLE SECTION: DATA SUMMARY TEXT BOXES (moved from right) -->
+                <div class="header-middle" style="display: flex; align-items: center; gap: 15px; justify-content: center;">
+                    <div class="summary-box" style="text-align: center; background: #ffffff; border: 1px solid #ddd; padding: 10px 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #666;">Length (km)</div>
+                        <div style="font-size: 16px; font-weight: bold; color: #003366;" id="length-display">--</div>
+                    </div>
+                    
+                    <div class="summary-box" style="text-align: center; background: #ffffff; border: 1px solid #ddd; padding: 10px 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #666;">Total Area (Ha)</div>
+                        <div style="font-size: 16px; font-weight: bold; color: #003366;" id="total-area-display">--</div>
+                    </div>
+                    
+                    <div class="summary-box" style="text-align: center; background: #ffffff; border: 1px solid #ddd; padding: 10px 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #666;">Est Cost (M)</div>
+                        <div style="font-size: 16px; font-weight: bold; color: #003366;" id="total-cost-display">--</div>
+                    </div>
+                </div>
+                
+                <!-- WEATHER WIDGET -->
+                <div class="weather-widget-container" style="background: #ffffff; border: 2px solid #003366; border-radius: 6px; padding: 8px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-align: center; min-width: 160px; margin: 0 10px;">
+                    <div style="font-size: 9px; font-weight: bold; margin-bottom: 2px; color: #666; text-transform: uppercase;">Smithers, BC</div>
+                    <div id="weather-temp" style="font-size: 16px; font-weight: bold; color: #003366; line-height: 1.1;">--°C</div>
+                    <div id="weather-condition" style="font-size: 8px; color: #888; margin-top: 1px;">Loading...</div>
+                    <div id="weather-updated" style="font-size: 7px; color: #aaa; margin-top: 1px;">--</div>
+                </div>
+                
+                <!-- RIGHT SECTION: LOGO AND PROJECT INFO -->
+                <div class="header-right" style="display: flex; align-items: center; gap: 15px; margin-left: auto;">
+                    <!-- Logo Container -->
+                    <div class="logo-container" style="display: flex; align-items: center; justify-content: center;">
+                        <img src="data/PRODELTA - 2 (TransBackground).png" alt="ProDelta Logo" style="height: 60px; width: auto; object-fit: contain;">
+                    </div>
+                    
+                    <!-- Project Info Container (shifted inward) -->
+                    <div class="additional-text-container" style="background: #ffffff; border: 2px solid #003366; border-radius: 6px; padding: 8px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); text-align: center; min-width: 160px;">
+                        <div style="font-size: 13px; font-weight: bold; color: #003366; line-height: 1.2;" id="project-info-display">Digital Alignment Sheet</div>
+                        <div style="font-size: 11px; font-weight: bold; color: #003366; margin-top: 2px;">Rev 001</div>
+                        <div style="font-size: 9px; color: #666; margin-top: 2px;">Status: PRE-FEED</div>
+                        <div style="font-size: 8px; color: #888; margin-top: 2px;">Last Update: 28Sept2025</div>
+                    </div>
+                </div>
+                
+            </div>
+        </header>
+        <main class="dashboard-main">
+            <div class="main-panel-left">
+                <div class="visualization-container">
+                    <div class="map-section">
+                        <div class="map-controls">
+                            <label>Map Type:</label>
+                            <select id="map-type-selector">
+                                <option value="satellite">Satellite Imagery</option>
+                                <option value="terrain">Terrain Imagery</option>
+                            </select>
+                        </div>
+                        <div id="pipeline-map" class="pipeline-map"></div>
+                    </div>
+                    <div class="viz-content">
+                        <div class="construction-type-banner" id="construction-type-banner">
+                            <div class="construction-banner-header">
+                                <h5>Construction Type</h5>
+                            </div>
+                            <div class="construction-banner-container" id="construction-banner-container">
+                                <div class="construction-banner-no-data">No construction data available</div>
+                            </div>
+                        </div>
+                        <div class="terrain-profile-container">
+                            <div class="terrain-profile-header">
+                                <h5>Terrain Profile</h5>
+                            </div>
+                            <div class="terrain-profile-chart" id="terrain-profile-chart">
+                                <div class="elevation-axis" id="elevation-axis"></div>
+                                <div class="profile-canvas" id="profile-canvas">
+                                    <svg id="terrain-svg" width="100%" height="160">
+                                        <defs>
+                                            <linearGradient id="terrainGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" style="stop-color:#8B4513;stop-opacity:0.8" />
+                                                <stop offset="100%" style="stop-color:#D2B48C;stop-opacity:0.3" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path id="terrain-path" fill="url(#terrainGradient)" stroke="#8B4513" stroke-width="2"/>
+                                        <path id="terrain-line" fill="none" stroke="#654321" stroke-width="2"/>
+                                    </svg>
+                                    <div class="terrain-hover-line" id="terrain-hover-line"></div>
+                                    <div class="terrain-elevation-tooltip" id="terrain-elevation-tooltip"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="soil-classification-banner" id="soil-classification-banner">
+                            <div class="soil-banner-header">
+                                <h5>Soil Classification</h5>
+                            </div>
+                            <div class="soil-banner-container" id="soil-banner-container">
+                                <div class="soil-banner-no-data">No soil data available</div>
+                            </div>
+                        </div>
+                        <div class="canopy-height-profile" id="canopy-height-profile">
+                            <div class="canopy-profile-header">
+                                <h5>Canopy Height</h5>
+                            </div>
+                            <div class="canopy-profile-container" id="canopy-profile-container">
+                                <div class="canopy-profile-no-data">No canopy data available</div>
+                            </div>
+                        </div>
+                        <div class="forestry-type-banner" id="forestry-type-banner">
+                            <div class="forestry-banner-header">
+                                <h5>Forestry Type</h5>
+                            </div>
+                            <div class="forestry-banner-container" id="forestry-banner-container">
+                                <div class="forestry-banner-no-data">No forestry data available</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kp-range-indicator">
+                        <div class="kp-line-left"></div>
+                        <div class="kp-line-right"></div>
+                        <div class="grid-lines-container" id="grid-lines-container"></div>
+                        <div class="kp-labels">
+                            <span class="kp-label-left" id="viz-kp-start">5+250</span>
+                            <span class="kp-label-right" id="viz-kp-end">31+830</span>
+                        </div>
+                        <div class="kp-markers" id="kp-markers"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="main-panel-right">
+                <div class="right-panel-top">
+                    <div class="panel-content">
+                        <h3>Fish and Wildlife</h3>
+                        <div id="data-summary"></div>
+                    </div>
+                </div>
+                <div class="right-panel-bottom">
+                    <div class="panel-content">
+                        <h3>Terrain</h3>
+                        <div id="additional-charts"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- JavaScript Libraries -->
+    <!-- OpenLayers JS -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/shpjs@4.0.4/dist/shp.min.js"></script>
+    <script src="assets/dashboard.js"></script>
+</body>
+</html>
